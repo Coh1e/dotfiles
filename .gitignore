@@ -2,9 +2,11 @@
 /elpa/
 /eln-cache/
 /var/
+/tree-sitter/
 /auto-save-list/
 /transient/
 /url/
+/server/
 /bookmarks
 /bookmarks.bak
 /.cache/
@@ -17,12 +19,15 @@
 /places
 /places.eld
 /session.*
+/custom.el
+/lisp/*.elc
 
-# 编辑器留下的本地备份
+# 编译产物与编辑器留下的本地备份
+*.elc
 *.bak-*
 *~
-*.elc
 /#*#
+/.#*
 
 # 操作系统垃圾
 .DS_Store
