@@ -2,8 +2,8 @@
 
 ;;; Commentary:
 ;; 读代码的主战场：原生 treesit（有语法才接管）、按需启动的 eglot、xref 引用查找
-;; （优先 ripgrep）、flymake 行尾诊断、diff-hl 边缘变更标记、按需加载的 magit，
-;; 以及底部可开关的 eshell。
+;; （优先 ripgrep）、flymake 行尾诊断、diff-hl 边缘变更标记，以及外部终端的跳板。
+;; Emacs 里不管 git（review 在 GitHub 上做），也不给 eshell 加配置或键位。
 
 ;;; Code:
 
@@ -11,7 +11,6 @@
 
 ;; 由 init.el 定义 / 由 eshell 提供，编译期声明为动态变量。
 (defvar my/var)
-(defvar eshell-buffer-name)
 
 ;;; ---- project.el ----
 
@@ -110,37 +109,47 @@
   :config (setq diff-hl-draw-borders nil
                 diff-hl-show-staged-changes nil))
 
-;;; ---- magit：严格按需加载 ----
+;;; ---- 一次性命令的输出：进底部侧窗，q 关闭 ----
 
-(use-package magit
-  :ensure t
-  :defer t
-  :commands (magit-status magit-log-current magit-file-dispatch magit-dispatch)
-  :init (setq magit-auto-revert-mode nil))
+;; M-& / M-! 默认会在主窗里劈一刀并占着不走。收进底部 side window（12 行、固定高度），
+;; 用 q 关掉即可——这是「不用 Emacs 内建 shell，但也不让输出打乱布局」的最小规则。
+(add-to-list 'display-buffer-alist
+             '("\\*\\(?:Async Shell Command\\|Shell Command Output\\)\\*"
+               (display-buffer-in-side-window)
+               (side . bottom)
+               (slot . 0)
+               (window-height . 12)
+               (preserve-size . (nil . t))
+               (window-parameters . ((no-other-window . t)))))
 
-;;; ---- 底部终端（eshell，内建） ----
+(defvar shell-command-mode-map)
+(when (keymapp shell-command-mode-map)
+  (keymap-set shell-command-mode-map "q" #'quit-window))
 
-(defun my/toggle-terminal ()
-  "在底部 side window 打开或关闭 eshell。"
+;;; ---- 外部终端跳板（不绑键位，M-x 调） ----
+
+(defun my/project-or-file-directory ()
+  "当前项目根目录；不在项目里时退回当前文件所在目录，再退回 `default-directory'。"
+  (or (ignore-errors (project-root (project-current)))
+      (and buffer-file-name (file-name-directory buffer-file-name))
+      default-directory))
+
+(defun my/open-terminal-here ()
+  "在外部终端里打开当前项目根目录（没有项目就用当前文件目录）。
+
+eshell 保持原生态（`M-x eshell' 仍可用），这里只解决「外部终端还得手动 cd」这一个摩擦。
+Windows 优先调 Windows Terminal；找不到时退回 PowerShell。"
   (interactive)
-  (let ((window (window-with-parameter 'my/terminal)))
-    (if window
-        (delete-window window)
-      (require 'eshell)
-      (let* ((default-directory (or (ignore-errors (project-root (project-current t)))
-                                    default-directory))
-             (buffer (get-buffer-create eshell-buffer-name)))
-        (with-current-buffer buffer
-          (unless (derived-mode-p 'eshell-mode)
-            (eshell-mode)))
-        (select-window
-         (display-buffer-in-side-window
-          buffer
-          '((side . bottom) (slot . 0)
-            (window-height . 16)
-            (preserve-size . (nil . t))
-            (window-parameters . ((my/terminal . t))))))))))
-
-(add-hook 'shell-mode-hook #'ansi-color-for-comint-mode-on)
+  (let* ((dir (my/project-or-file-directory))
+         (wt (executable-find "wt")))
+    (cond
+     (wt
+      (start-process "my-terminal" nil wt "-d" dir))
+     ((executable-find "pwsh")
+      (start-process "my-terminal" nil (executable-find "pwsh")
+                     "-NoExit" "-Command"
+                     (format "Set-Location -LiteralPath '%s'" dir)))
+     (t (user-error "没有找到 Windows Terminal 或 PowerShell")))
+    (message "已在外部终端打开：%s" (abbreviate-file-name dir))))
 
 ;;; init-code.el ends here

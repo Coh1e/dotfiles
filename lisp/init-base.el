@@ -102,10 +102,7 @@
 (when (eq system-type 'windows-nt)
   (with-no-warnings
     ;; browse-url 只在真正打开链接时才加载，这里只预置选择器符号。
-    (setq browse-url-browser-function 'browse-url-default-windows-browser
-          explicit-shell-file-name (or (executable-find "pwsh")
-                                       (executable-find "powershell.exe")
-                                       (executable-find "powershell")
-                                       "cmd.exe"))))
+    ;; 不设 `explicit-shell-file-name'：shell/eshell 保持内建默认，不为终端加配置。
+    (setq browse-url-browser-function 'browse-url-default-windows-browser)))
 
 ;;; init-base.el ends here

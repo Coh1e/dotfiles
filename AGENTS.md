@@ -47,7 +47,6 @@
 #    -Q 下 package-activated-list 为空，第三方宏不在 load-path，会误报大量
 #    "not known to be defined"；先 package-activate-all 再编译才有意义。
 emacs --batch --eval "(package-activate-all)" -f batch-byte-compile lisp/init-perf.el lisp/init-base.el lisp/init-ui.el lisp/init-evil.el lisp/init-completion.el lisp/init-code.el lisp/init-markdown.el early-init.el init.el
-# git 不在 Emacs 的 PATH 时会多一条 magit-process 环境警告（不是编译警告），可忽略。
 # 若 package-user-dir 不是默认的 ~/.emacs.d/elpa，改用
 #   emacs --batch -l early-init.el -l init.el -f batch-byte-compile ...
 # （会额外出现 init.el 的 2 条 free variable 警告，同属可忽略）
@@ -95,14 +94,23 @@ git status --porcelain
 
 | 指标 | 数值 |
 | --- | --- |
-| batch 冷启动（`-l early-init.el -l init.el` 到 benchmark，首页改动后 7 次） | 346–354 ms（中位数 349 ms；独立进程间仍可能 ±100 ms 波动） |
-| GUI 冷启动 | `emacs-init-time` ≈ 0.54 s；从 `my/start-time` 到启动完成 ≈ 0.77 s |
-| 模块排行 | evil ≈ 0.14–0.19 s、ui ≈ 0.11–0.14 s、其余 ≤ 0.015 s |
+| batch 冷启动（`-l early-init.el -l init.el` 到 benchmark） | 449–454 ms（中位数 450；独立进程间仍可能 ±100 ms 波动） |
+| GUI 冷启动 | 待使用者复测：启动路径已删掉首页/which-key/tab-line，`emacs-init-time` 预计略低于 0.54 s |
+| 模块排行 | evil ≈ 0.20–0.22 s、ui ≈ 0.12–0.13 s、completion ≈ 0.015–0.02 s、code ≈ 0.012–0.014 s、其余 ≤ 0.01 s |
 | 字节编译 | 0 error；3 条已知 evil 宏展开 warning（见 §4） |
 
 基线是参考，不是准入标准；换机、升级 Emacs 或改动启动路径后重测并更新本表，同时确认 `SPEC.md` 的性能要求仍然成立。
 
-2026-12-05 文档改动后复测（3 次，沙箱内）：冷启动 618–691 ms（中位数 620 ms），evil 257–282 ms、ui 184–202 ms、其余 ≤25 ms；与上表的差异来自磁盘/环境波动与启动路径改动，换机或升级后按 5.2 重测并更新本表。
+2026-12-05 简化序列（同机同日、每步跑 3 次取中位数；沙箱内 batch 口径）：
+
+| 提交 | 冷启动 | ui 模块 |
+| --- | --- | --- |
+| 基线（`4cd1af7`） | 524 ms | 151–157 ms |
+| 键位 31 → 4（`6852118`） | 529 ms（噪声范围内） | 153–161 ms |
+| 删 which-key / tab-line / 首页（`ba40c3f`） | 498 ms | 126–138 ms |
+| 删 magit 链与终端配置 | 450 ms | 118–135 ms |
+
+更早记录的 346–354 ms / 618–691 ms 来自不同的沙箱与磁盘状态，已被上表取代；换机或改启动路径后按 5.2 重测。
 
 ### 5.4 排查
 

@@ -15,12 +15,12 @@
 | 依赖 | 必要性 | 用途 |
 | --- | --- | --- |
 | Emacs **29.4+** | 必需 | 内置 `eglot`/`project`/`treesit`/`so-long`/`modus` |
-| git | 必需 | `magit`、`diff-hl`、`project.el`；安装 tree-sitter 语法也用它 |
+| git | 必需 | `diff-hl`、`project.el`；安装 tree-sitter 语法也用它（Emacs 里不做 git 操作） |
 | **ripgrep**（`rg`） | 必需 | 全局搜索、`xref` 引用查找；缺了会明确报错 |
 | **clangd** | 用 eglot 读 C/C++ 时必需 | C/C++ 语言服务器；eglot 启动时自动查找 |
 | C/C++ 编译器（gcc/g++ 或 clang） | 可选 | 安装 tree-sitter 语法时编译 parser |
 | 其它语言 LSP（gopls / pylsp / rust-analyzer …） | 可选 | 按语言由 eglot 默认查找 |
-| PowerShell 7（`pwsh`） | 可选 | Windows 下 eshell 优先用它；缺失时回退 powershell/cmd |
+| Windows Terminal（`wt`） | 可选 | `M-x my/open-terminal-here` 在项目根开外部终端；缺失时回退 PowerShell |
 | tree-sitter 语法 | 可选 | 装好后执行 `M-x my/treesit-refresh-remap` 才接管 |
 
 依赖怎么装由使用者自己决定，本仓库只声明需要什么、不规定安装流程。
@@ -35,7 +35,7 @@ lisp/init-base.el        UTF-8、默认目录（%USERPROFILE%）、集中备份�
 lisp/init-ui.el          modus-vivendi、字体、极简 mode-line、行号、dired 侧栏
 lisp/init-evil.el        evil + evil-collection、jk、Windows IME、SPC Leader
 lisp/init-completion.el  vertico / orderless / marginalia / consult / corfu(仅 prog-mode)
-lisp/init-code.el        treesit(条件)、eglot(按需)、xref+rg、flymake、diff-hl、magit、eshell
+lisp/init-code.el        treesit(条件)、eglot(按需)、xref+rg、flymake、diff-hl、外部终端跳板
 lisp/init-markdown.el    Markdown 阅读模式：居中边距、隐藏标记、标题缩放、大纲
 README.md / SPEC.md / AGENTS.md
 ```

@@ -2,8 +2,9 @@
 
 ## 1. 定位
 
-主场景是 **Code Review**：读代码、跳定义、查引用、看 Git 差异、全局搜索、读 Markdown；
-编辑是次要场景。因此配置向「低视觉噪音、可预测的键位、按需加载」倾斜，而不是功能大而全。
+主场景是 **Code Review**：读代码、跳定义、查引用、看未提交差异（`diff-hl` + `vc-diff`）、
+全局搜索、读 Markdown；PR 级 review 在 GitHub 上做。编辑是次要场景。因此配置向
+「低视觉噪音、可预测的键位、按需加载」倾斜，而不是功能大而全。
 
 ## 2. 界面规格
 
@@ -17,7 +18,8 @@
 | mode-line | 只有 6 段，顺序固定：`[EVIL状态]` 修改标记(`+`/`-`) 文件名 `行:列` `[git分支]` 主模式 |
 | 行号 | `prog-mode` 开启（绝对行号）；Markdown / comint / shell / eshell / term 关闭 |
 | 侧边文件树 | dired side window，左 28 列，宽度固定；点文件隐藏、详情隐藏；`SPC e` 开关；`RET` 在正文窗口打开、`h` 返回上级 |
-| 终端 | 不给 eshell 加配置或键位：需要时 `M-x eshell` 用原生态；不占 side window，也不绑 `SPC t` |
+| 终端 | 不给 eshell 加配置或键位：需要时 `M-x eshell` 用原生态；不占 side window，也不绑 `SPC t`。外部终端用 `M-x my/open-terminal-here`（不绑键） |
+| 命令输出 | `M-&` / `M-!` 的输出进底部 side window（高 12 行，`q` 关闭），不在主窗劈叉 |
 | 命令面板 | `M-x` + vertico 纵向列表 + marginalia 注解；不装 which-key，不做底部/悬浮按键提示面板 |
 | Markdown 阅读 | 目标正文宽 100 列、左右 `window-margins` 居中；隐藏标记；标题可缩放（0.6×–2.0×） |
 | 大文件 | >2MB 自动 `so-long` 降级，关 font-lock/行号/diff-hl |
@@ -61,6 +63,30 @@
 - Markdown：`C-c m t` 阅读/源码、`C-c m o` 大纲、`C-c m +` / `-` / `0` 标题缩放。
 - 差异块：`]c` / `[c`（`prog-mode-map`，普通态）。
 
+### 3.4 已移除的键位与落点
+
+原始 31 个 Leader 绑定被砍到 4 个。下表是「沉淀账」：每条都能落到一个仍存在的键或命令上，
+要加回来时先读这一列，别重复造。
+
+| 移除 | 落到哪 |
+| --- | --- |
+| `SPC f` 找文件 | `C-x p f`（项目内）/ `C-x C-f` |
+| `SPC j` 跳定义 | `gd` |
+| `SPC r` 查引用 | `M-?` |
+| `SPC o` 大纲 | `M-g i` |
+| `SPC l` 跳行 | `:N` |
+| `SPC w` 保存 | `:w` |
+| `SPC k` 关缓冲区 | `:q` / `:bd` |
+| `SPC p` 切项目 | `C-x p p` |
+| `SPC .` 最近文件 | `M-x consult-recent-file` |
+| `SPC g` Git 面板 | 不在 Emacs 里管 git（见 §7），PR review 在 GitHub |
+| `SPC h` 首页 | 首页已取消，首屏是 `*scratch*` |
+| `SPC t` 终端 | 外部终端；一次性命令用 `M-&`，`M-x eshell` 仍可用但零配置 |
+| `SPC c *` 代码/LSP | `M-x eglot-code-actions` 等；注释用 `M-;` |
+| `SPC d *` 差异块 | `]c` / `[c`；预览/回滚用 `M-x diff-hl-*` |
+| `s-B` 文件树 | `SPC e` |
+| `C-<tab>` / `C-S-<tab>` | 标签栏已取消，切 buffer 用 `SPC b` |
+
 ## 4. 插件准入清单（Allowlist）
 
 ### 4.1 允许的第三方包（全部来自 MELPA，全部懒加载）
@@ -68,14 +94,13 @@
 | 包 | 作用 | 加载方式 |
 | --- | --- | --- |
 | `evil` | Vim 模态 | 启动（核心交互） |
-| `evil-collection` | dired/magit/xref/flymake 等键位统一 | 启动（紧随 evil） |
+| `evil-collection` | dired/xref/flymake 等键位统一 | 启动（紧随 evil） |
 | `vertico` | minibuffer 纵向补全 | 启动（核心交互，很轻） |
 | `orderless` | 顺序无关匹配 | 启动（core：必须早于首次补全） |
 | `marginalia` | minibuffer 注解 | 启动（core） |
 | `consult` | buffer/搜索/行号/大纲/最近文件 | `:defer t`（命令 autoload） |
 | `corfu` | 代码区弹窗补全 | `:hook (prog-mode . corfu-mode)` |
 | `diff-hl` | 边缘变更标记 | `:hook (prog-mode . diff-hl-mode)` |
-| `magit` | 深度 Git Review | `:commands` |
 | `markdown-mode` | Markdown | `:mode "\\.md\\'"` |
 
 ### 4.2 被明确拒绝的重型替代品
@@ -109,8 +134,8 @@ emacs-startup-hook → 恢复 handler + GC 32MB + 空闲 GC
 ```
 
 依赖方向：`ui` 定义侧栏 `my/sidebar-toggle`（`evil` 的 Leader 绑定该符号，用到时才解析）；
-`completion` 定义 `my/search-project`，同理只绑符号。新模块只能在这条链上追加，不得让
-`early-init.el` 依赖任何第三方包。
+`completion` 定义 `my/search-project`，同理只绑符号；`code` 定义 `my/open-terminal-here`，
+只从 `M-x` 进、不占键位。新模块只能在这条链上追加，不得让 `early-init.el` 依赖任何第三方包。
 
 ## 6. 性能要求
 
@@ -130,6 +155,7 @@ GC、大文件降级与启动基准入口的规格见 §2；实测流程、本�
 ## 7. 设计上明确不做的
 
 - 不做按插件拆文件（每个领域一个模块）。
+- 不在 Emacs 里管 git：不装 `magit`；本地未提交差异靠 `diff-hl` 与 `C-x v d`，PR 级 review 在 GitHub。
 - 不做启动首页/仪表盘，也不装 `dashboard` 类包：首屏用内建 `*scratch*`。
 - 不引入 `straight.el`/`elpaca` 之类的包管理器（`package.el` + `use-package` 足够）。
 - 不在启动时联网刷新包索引（仅缓存缺失时才刷新）。
