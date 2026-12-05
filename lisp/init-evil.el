@@ -70,13 +70,6 @@
 
 ;;; ---- SPC Leader ----
 
-(defun my/find-file ()
-  "在项目里找文件；当前不在项目里时退回普通 find-file。"
-  (interactive)
-  (if (project-current)
-      (call-interactively #'project-find-file)
-    (call-interactively #'find-file)))
-
 (defvar my/leader-map
   (define-keymap
     "SPC" '("执行命令 M-x" . execute-extended-command)

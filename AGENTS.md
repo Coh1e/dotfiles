@@ -96,16 +96,13 @@ git status --porcelain
 | 指标 | 数值 |
 | --- | --- |
 | batch 冷启动（`-l early-init.el -l init.el` 到 benchmark，首页改动后 7 次） | 346–354 ms（中位数 349 ms；独立进程间仍可能 ±100 ms 波动） |
-| GUI 冷启动 | `emacs-init-time` ≈ 0.54 s；从 `my/start-time` 到启动完成（含首页）≈ 0.77 s |
+| GUI 冷启动 | `emacs-init-time` ≈ 0.54 s；从 `my/start-time` 到启动完成 ≈ 0.77 s |
 | 模块排行 | evil ≈ 0.14–0.19 s、ui ≈ 0.11–0.14 s、其余 ≤ 0.015 s |
-| 启动首页 | recentf 首次读取 ≈ 15 ms + 渲染 ≈ 1 ms；在 `emacs-startup-hook` 深度 -100 执行，先于显示首帧 |
 | 字节编译 | 0 error；3 条已知 evil 宏展开 warning（见 §4） |
 
 基线是参考，不是准入标准；换机、升级 Emacs 或改动启动路径后重测并更新本表，同时确认 `SPEC.md` 的性能要求仍然成立。
 
 2026-12-05 文档改动后复测（3 次，沙箱内）：冷启动 618–691 ms（中位数 620 ms），evil 257–282 ms、ui 184–202 ms、其余 ≤25 ms；与上表的差异来自磁盘/环境波动与启动路径改动，换机或升级后按 5.2 重测并更新本表。
-
-2026-12-05 首页 + 默认目录改动前后同机对比：batch 355–366 ms（改前 3 次）→ 346–354 ms（改后 7 次）；首页的约 16 ms 花在首帧显示前的空档里，`emacs-init-time` 不包含它。
 
 ### 5.4 排查
 

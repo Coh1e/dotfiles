@@ -3,8 +3,8 @@
 一套为「读代码 / 查引用 / 看 diff / 读 Markdown」为主、少量精准编辑为辅的 Emacs 配置。
 仓库内容**就是** `~/.emacs.d`：作者 `~/.emacs.d` 通过目录联接指向仓库地址，所以改这里就是改启动配置，`git commit/push` 就是同步。
 
-无文件参数启动时，Emacs 从 `%USERPROFILE%`（`~`）开始，并在首帧直接显示启动首页：
-启动耗时/GC/模块排行、最近文件与最近目录各若干条。
+无文件参数启动时，Emacs 从 `%USERPROFILE%`（`~`）开始，首屏是内建 `*scratch*`；
+最近文件用 `M-x consult-recent-file`，没有自有首页。
 
 设计原则只有三条：能用 Emacs 内建能力就不装包；第三方包必须懒加载且经 SPEC 准入；零 AI / LLM / Copilot / Agent 插件。
 
@@ -14,7 +14,7 @@
 
 | 依赖 | 必要性 | 用途 |
 | --- | --- | --- |
-| Emacs **29.4+** | 必需 | 内置 `eglot`/`project`/`treesit`/`tab-line`/`so-long`/`modus` |
+| Emacs **29.4+** | 必需 | 内置 `eglot`/`project`/`treesit`/`so-long`/`modus` |
 | git | 必需 | `magit`、`diff-hl`、`project.el`；安装 tree-sitter 语法也用它 |
 | **ripgrep**（`rg`） | 必需 | 全局搜索、`xref` 引用查找；缺了会明确报错 |
 | **clangd** | 用 eglot 读 C/C++ 时必需 | C/C++ 语言服务器；eglot 启动时自动查找 |
@@ -32,7 +32,7 @@ early-init.el            启动早期：GC 拉满、清空 file-name-handler-ali
 init.el                  版本检查、custom 隔离、package + use-package、计时加载器
 lisp/init-perf.el        GC 策略、>2MB 大文件降级、my/benchmark-startup、Profiler
 lisp/init-base.el        UTF-8、默认目录（%USERPROFILE%）、集中备份、自动重载、平滑滚动
-lisp/init-ui.el          modus-vivendi、字体、极简 mode-line、tab-line、which-key 面板、行号、dired 侧栏、启动首页
+lisp/init-ui.el          modus-vivendi、字体、极简 mode-line、行号、dired 侧栏
 lisp/init-evil.el        evil + evil-collection、jk、Windows IME、SPC Leader
 lisp/init-completion.el  vertico / orderless / marginalia / consult / corfu(仅 prog-mode)
 lisp/init-code.el        treesit(条件)、eglot(按需)、xref+rg、flymake、diff-hl、magit、eshell
@@ -50,7 +50,7 @@ README.md / SPEC.md / AGENTS.md
 
 ## 已知限制
 
-- `s-B` 依赖 Win 键能被 Emacs 收到；Windows 上优先用 `SPC e`（见 SPEC.md 的快捷键规格）。
+- 没有顶部标签栏、没有按键提示面板：buffer 切换走 `SPC b`，键位一律见 SPEC.md §3。
 - tree-sitter 语法需自行安装（需要 git 与 C/C++ 编译器）；没有语法时自动保持传统 major mode。
 - 不做多光标（VS Code 的 multi-cursor 没有原生等价物）。
 - 命令面板保持在 minibuffer：不引入 `posframe` / `vertico-posframe` / `mini-frame`

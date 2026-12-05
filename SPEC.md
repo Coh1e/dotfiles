@@ -10,16 +10,15 @@
 | 元素 | 规格 |
 | --- | --- |
 | Frame | 无 menu-bar / tool-bar / 滚动条；启动最大化；无启动画面/提示音；首帧建窗后先隐藏，主题与字体就绪再显示（无白窗闪烁） |
-| 启动目录 | 无参数启动时 `default-directory` 为 `%USERPROFILE%`（`~`）：`find-file`、`dired`、启动首页与「没有项目也没有当前文件」时的侧栏都从主目录开始；带文件参数启动时文件缓冲区仍用文件自己的目录 |
+| 启动目录 | 无参数启动时 `default-directory` 为 `%USERPROFILE%`（`~`）：`find-file`、`dired` 与「没有项目也没有当前文件」时的侧栏都从主目录开始；带文件参数启动时文件缓冲区仍用文件自己的目录 |
+| 起始缓冲 | 无文件/目录参数启动时显示内建 `*scratch*`；不建自有首页，最近文件走 `M-x consult-recent-file` |
 | 主题 | 内建 `modus-vivendi`（零下载），italic/bold 构造开启，prose 用比例字体 |
 | 字体 | 等宽优先 Cascadia Code → JetBrains Mono → Consolas；CJK 回退 Microsoft YaHei |
 | mode-line | 只有 6 段，顺序固定：`[EVIL状态]` 修改标记(`+`/`-`) 文件名 `行:列` `[git分支]` 主模式 |
-| tab-line | `tab-line-mode` 全局开启，按窗口 buffer 列表分组，名称截断，隐藏新建/关闭按钮；排除 dired/comint/eshell |
 | 行号 | `prog-mode` 开启（绝对行号）；Markdown / comint / shell / eshell / term 关闭 |
 | 侧边文件树 | dired side window，左 28 列，宽度固定；点文件隐藏、详情隐藏；`SPC e` 开关；`RET` 在正文窗口打开、`h` 返回上级 |
-| 底部终端 | eshell 底部 side window，高 16 行，`SPC t` 开关 |
-| 启动首页 | 无文件/目录参数启动时，首帧显示的就是 `*dashboard*`：启动耗时、GC 次数、模块耗时 Top2，最近文件（recentf，最多 8 条）、最近目录（最多 6 条，主目录固定第一行）；只读，`RET` 打开、`TAB`/`n`/`p` 移动、`g` 刷新、`q` 退出；由内建 `button` + `recentf` 实现，零第三方包 |
-| 命令面板 / 按键提示 | `M-x` + vertico 纵向列表 + marginalia 注解；前缀键空闲 0.6s 后 which-key 在底部 side window（slot 1，避开 eshell）显示后续键位；不做 posframe 悬浮面板 |
+| 终端 | 不给 eshell 加配置或键位：需要时 `M-x eshell` 用原生态；不占 side window，也不绑 `SPC t` |
+| 命令面板 | `M-x` + vertico 纵向列表 + marginalia 注解；不装 which-key，不做底部/悬浮按键提示面板 |
 | Markdown 阅读 | 目标正文宽 100 列、左右 `window-margins` 居中；隐藏标记；标题可缩放（0.6×–2.0×） |
 | 大文件 | >2MB 自动 `so-long` 降级，关 font-lock/行号/diff-hl |
 | GC | 启动期 `most-positive-fixnum`；启动后 32MB + 10% + 空闲 30s 回收 |
@@ -78,7 +77,6 @@
 | `diff-hl` | 边缘变更标记 | `:hook (prog-mode . diff-hl-mode)` |
 | `magit` | 深度 Git Review | `:commands` |
 | `markdown-mode` | Markdown | `:mode "\\.md\\'"` |
-| `which-key` | Leader 菜单提示 | 内建（30+）；29 上由 `:ensure t` 装同一包 |
 
 ### 4.2 被明确拒绝的重型替代品
 
@@ -89,7 +87,8 @@
 | `treemacs` / `neotree` / `sr-speedbar` | 用 **`dired` + `display-buffer-in-side-window`**，零插件 28 列 |
 | `company` / `auto-complete` | 用 **`corfu`**（更轻，仅 prog-mode） |
 | `ivy` / `helm` | 用 **`vertico` + `consult` + `marginalia` + `orderless`** |
-| `dashboard` / `doom-modeline` / `nerd-icons` | 不装包：启动首页由 `init-ui.el` 用内建 `button` + `recentf` 实现（见 §2），mode-line 用自定义 `mode-line-format` |
+| `dashboard` / `doom-modeline` / `nerd-icons` | 不装包：也不自建首页，首屏用内建 `*scratch*`（见 §2）；mode-line 用自定义 `mode-line-format` |
+| `which-key` | 不装也不用：Leader 只剩 4 个键（§3.1），不需要按键提示面板；查键位用 `M-x` / `C-h` |
 | `treesit-auto` | 用条件 `major-mode-remap-alist`（语法可用才接管） |
 | `evil-escape` / `key-chord` | `jk` 用 `post-self-insert-hook` 自实现，零延迟 |
 | `olivetti` / `writeroom` | 用内建 **`window-margins`** 居中 |
@@ -105,14 +104,13 @@ early-init.el
 init.el → lisp/init-perf.el → lisp/init-base.el → lisp/init-ui.el
        → lisp/init-evil.el → lisp/init-completion.el → lisp/init-code.el
        → lisp/init-markdown.el
-emacs-startup-hook → 启动首页（深度 -100，先于显示首帧）
-                   → 恢复 handler + GC 32MB + 空闲 GC
+emacs-startup-hook → 恢复 handler + GC 32MB + 空闲 GC
+                   → 显示首帧（首屏是内建 *scratch*）
 ```
 
-依赖方向：`ui` 定义侧栏和启动首页（`evil` 的 Leader 绑定它们）；首页的 `f` 反过来
-调用 `evil` 模块的 `my/find-file`，同样是按键时才解析；`completion` 定义
-`my/search-project`（`evil` 的 Leader 绑定符号，用到时才解析）；`code` 定义
-`my/toggle-terminal`。新模块只能在这条链上追加，不得让 `early-init.el` 依赖任何第三方包。
+依赖方向：`ui` 定义侧栏 `my/sidebar-toggle`（`evil` 的 Leader 绑定该符号，用到时才解析）；
+`completion` 定义 `my/search-project`，同理只绑符号。新模块只能在这条链上追加，不得让
+`early-init.el` 依赖任何第三方包。
 
 ## 6. 性能要求
 
@@ -124,7 +122,6 @@ emacs-startup-hook → 启动首页（深度 -100，先于显示首帧）
 | 启动路径 | 新第三方包必须懒加载（`:defer` / `:commands` / `:hook` / `:mode`）；`early-init.el` 不加载第三方包或 `lisp/` 模块 |
 | 启动期网络 | 正常启动不联网刷新包索引；仅缺包时由 `my/ensure-package` 按需安装 |
 | 模块耗时 | 除 `evil`（核心交互）与 `ui`（视觉）外，单模块 ≤ 30ms |
-| 启动首页 | 首次生成（加载 `recentf` + 渲染）≤ 20ms，且计入「冷启动回退」预算 |
 | 交互响应 | 编辑、搜索、跳转无可感知卡顿；卡顿用 `M-x my/profiler-toggle` 留证 |
 | 字节编译 | 0 error；已知 warning 以 AGENTS.md 为准 |
 
@@ -133,7 +130,7 @@ GC、大文件降级与启动基准入口的规格见 §2；实测流程、本�
 ## 7. 设计上明确不做的
 
 - 不做按插件拆文件（每个领域一个模块）。
-- 不为启动首页新增文件或依赖：首页属于 `ui` 模块，只用内建 `button` + `recentf`。
+- 不做启动首页/仪表盘，也不装 `dashboard` 类包：首屏用内建 `*scratch*`。
 - 不引入 `straight.el`/`elpaca` 之类的包管理器（`package.el` + `use-package` 足够）。
 - 不在启动时联网刷新包索引（仅缓存缺失时才刷新）。
 - 不把 `elpa/`、`var/`、`eln-cache/` 纳入版本控制。
