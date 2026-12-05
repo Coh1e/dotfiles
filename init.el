@@ -1,7 +1,7 @@
 ;;; init.el --- 读 C/C++ 的最小配置 -*- lexical-binding: t; -*-
 
 ;; 判据见 SPEC.md §1：每一项保留都要能回答「原生为什么不够」。
-;; 进度：Day 1（能读文件）。Day 2 是 evil，Day 3 是 rg 搜索，Day 4 是字体与中文。
+;; 进度：Day 1 视觉与 C/C++，Day 2 evil，Day 3 rg 搜索，Day 4 字体与中文。
 
 ;;; 扁平：关掉控件与打扰
 (menu-bar-mode -1)
@@ -45,6 +45,39 @@
 ;;; 启动耗时：一行汇报，够做「不回退」的对比
 (add-hook 'emacs-startup-hook
           (lambda () (message "init: %s" (emacs-init-time))))
+
+;;; evil：唯一的第三方包
+;; evil 1.15 在 Emacs 31 上要求这个变量先存在（emacs-evil/evil#1983）。
+(defvar evil-mode-buffers nil)
+
+;; 启动时不加载 package.el：它自己约 0.2 s，激活 elpa 里的 autoloads 再来约 0.2 s。
+;; 直接把 elpa 里的 evil 挂到 load-path，只有「缺包」那一次才走 package.el。
+(defun my/elpa-dir (name)
+  "返回 elpa 下 NAME-<版本> 目录；没有就返回 nil。"
+  (let ((dir (expand-file-name "elpa" user-emacs-directory)))
+    (when (file-directory-p dir)
+      (car (directory-files dir t (concat "\\`" (regexp-quote name) "-[0-9]"))))))
+
+(unless (my/elpa-dir "evil")
+  (require 'package)
+  (setq package-archives
+        '(("melpa" . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")))
+  (package-initialize)
+  (package-refresh-contents)
+  (package-install 'evil))
+
+(dolist (dir (list (my/elpa-dir "evil") (my/elpa-dir "goto-chg")))
+  (when dir (add-to-list 'load-path dir)))
+
+;; imenu 排第一时会跳到同名的局部符号上；review 要的是定义，所以让 xref 先试。
+(setq evil-goto-definition-functions
+      '(evil-goto-definition-xref
+        evil-goto-definition-imenu
+        evil-goto-definition-search))
+(setq evil-undo-system 'undo-redo
+      evil-shift-width 4)
+(require 'evil)
+(evil-mode 1)
 
 (provide 'init)
 ;;; init.el ends here
