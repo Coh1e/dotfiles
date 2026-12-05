@@ -38,9 +38,19 @@
 ;;; C/C++：内建 CC Mode，bsd 缩进
 (setq-default c-default-style "bsd")
 
+;;; 搜索：rg 是唯一入口
+(defun my/rg (pattern)
+  "在当前项目（没有项目就是当前目录）里用 ripgrep 搜 PATTERN。
+结果是可跳转的 `*compilation*' 缓冲，用 `M-g n' / `M-g p' 逐条走。"
+  (interactive "sSearch: ")
+  (let* ((proj (project-current))
+         (default-directory (if proj (project-root proj) default-directory)))
+    (compile (format "rg --vimgrep --no-heading --color=never -e %s ."
+                     (shell-quote-argument pattern)))))
+
 ;;; 首屏
 (setq initial-scratch-message
-      ";; C-x C-f 打开文件    M-x rgrep 搜代码    C-h 查用法\n;; 没有菜单、没有侧栏、没有 dashboard。\n")
+      ";; C-x C-f 打开文件    M-x my/rg 搜代码    C-h 查用法\n;; 没有菜单、没有侧栏、没有 dashboard。\n")
 
 ;;; 启动耗时：一行汇报，够做「不回退」的对比
 (add-hook 'emacs-startup-hook

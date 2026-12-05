@@ -34,7 +34,7 @@
 - **evil 原生**：`hjkl`、`:w`、`:q`、`dd`、`u`、`/`、`n`、`gg`/`G`、`:N`。
 - **Emacs 原生**：`C-x C-f`、`C-x p f`、`M-g n`、`M-x`、`C-h`。
 
-搜索只有一个入口：`M-x rgrep`（后端是 rg），结果用 `M-g n` / `M-g p` 跳。
+搜索只有一个入口：`M-x my/rg`（ripgrep），结果进可跳转的 `*compilation*`，用 `M-g n` / `M-g p` 走。
 
 ## 4. 准入
 
