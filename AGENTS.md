@@ -22,7 +22,7 @@
 1. **零 AI 依赖**：不引入任何 AI / LLM / Copilot / Agent / 对话补全插件，包括「只是补全」
    「只是聊天」的包；不在启动路径里调用外部模型 API。
 2. **非必要不增加文件和目录**新增功能必须优先评审是否可合并进现有模块，或删掉等量文件换取空间。
-3. **内置优先**：能由 Emacs 29.4+/30+/31 内建解决的（eglot、project.el、treesit、tab-line、so-long、dired side window、window-margins、profiler、use-package、which-key）绝不引入第三方包。
+3. **内置优先**：能由 Emacs 29.4+/30+/31 内建解决的（eglot、project.el、treesit、so-long、dired side window、window-margins、profiler、use-package）绝不引入第三方包。
 4. `early-init.el` 不得 `require` 任何第三方包，不得加载 `lisp/` 模块。
 5. 不把 `elpa/`、`var/`、`eln-cache/`、`tree-sitter/`、`*.elc`、`*.bak-*` 纳入版本控制。
 
@@ -100,6 +100,7 @@ git status --porcelain
 | 字节编译 | 0 error；3 条已知 evil 宏展开 warning（见 §4） |
 
 基线是参考，不是准入标准；换机、升级 Emacs 或改动启动路径后重测并更新本表，同时确认 `SPEC.md` 的性能要求仍然成立。
+绝对值随机器负载漂移：同一天收尾阶段复测得到 630–667 ms，而空载 `emacs -Q --batch` 也从约 100 ms 升到 165–209 ms，evil/ui 按比例同步上涨——这属于整机变慢，不是配置回退。所以判断改动好坏看「同一段时间内前后各 3 次」的相对差，不要跨时段比绝对值。
 
 2026-12-05 简化序列（同机同日、每步跑 3 次取中位数；沙箱内 batch 口径）：
 

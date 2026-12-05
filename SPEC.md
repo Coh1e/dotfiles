@@ -19,7 +19,7 @@
 | 行号 | `prog-mode` 开启（绝对行号）；Markdown / comint / shell / eshell / term 关闭 |
 | 侧边文件树 | dired side window，左 28 列，宽度固定；点文件隐藏、详情隐藏；`SPC e` 开关；`RET` 在正文窗口打开、`h` 返回上级 |
 | 终端 | 不给 eshell 加配置或键位：需要时 `M-x eshell` 用原生态；不占 side window，也不绑 `SPC t`。外部终端用 `M-x my/open-terminal-here`（不绑键） |
-| 命令输出 | `M-&` / `M-!` 的输出进底部 side window（高 12 行，`q` 关闭），不在主窗劈叉 |
+| 命令输出 | `M-&`（异步）的输出进底部 side window（高 12 行）；当前 Emacs 有内建 `shell-command-mode` 时 `q` 关闭。`M-!` 保持内建行为 |
 | 命令面板 | `M-x` + vertico 纵向列表 + marginalia 注解；不装 which-key，不做底部/悬浮按键提示面板 |
 | Markdown 阅读 | 目标正文宽 100 列、左右 `window-margins` 居中；隐藏标记；标题可缩放（0.6×–2.0×） |
 | 大文件 | >2MB 自动 `so-long` 降级，关 font-lock/行号/diff-hl |
@@ -118,7 +118,7 @@
 | `evil-escape` / `key-chord` | `jk` 用 `post-self-insert-hook` 自实现，零延迟 |
 | `olivetti` / `writeroom` | 用内建 **`window-margins`** 居中 |
 | `multiple-cursors` | 明确不做（与 evil 冲突、维护成本高） |
-| `posframe` / `vertico-posframe` / `ivy-posframe` | 只是把补全列表塞进 child frame；焦点/闪烁依赖窗口管理器（见 Emacs 手册 Child Frame Peculiarities），Windows 风险更高；内建 `display-buffer-in-child-frame` 已能显示浮动 buffer，`M-x` + vertico + which-key 已够用 |
+| `posframe` / `vertico-posframe` / `ivy-posframe` | 只是把补全列表塞进 child frame；焦点/闪烁依赖窗口管理器（见 Emacs 手册 Child Frame Peculiarities），Windows 风险更高；内建 `display-buffer-in-child-frame` 已能显示浮动 buffer，`M-x` + vertico 已够用，不需要悬浮面板 |
 | `mini-frame` | advice 包住 `read-from-minibuffer` 搬输入框，与现有 minibuffer/补全/evil 全局交互的冲突风险最大；阅读场景收益小 |
 | 任何 AI/LLM 插件 | **绝对红线**，见 AGENTS.md |
 

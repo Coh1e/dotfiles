@@ -15,7 +15,7 @@
 | 依赖 | 必要性 | 用途 |
 | --- | --- | --- |
 | Emacs **29.4+** | 必需 | 内置 `eglot`/`project`/`treesit`/`so-long`/`modus` |
-| git | 必需 | `diff-hl`、`project.el`；安装 tree-sitter 语法也用它（Emacs 里不做 git 操作） |
+| git | 必需 | `diff-hl` 的差异标记、`vc` 的分支显示与 `C-x v d`、`project.el`、tree-sitter 语法安装；不在 Emacs 里做交互式 git 操作 |
 | **ripgrep**（`rg`） | 必需 | 全局搜索、`xref` 引用查找；缺了会明确报错 |
 | **clangd** | 用 eglot 读 C/C++ 时必需 | C/C++ 语言服务器；eglot 启动时自动查找 |
 | C/C++ 编译器（gcc/g++ 或 clang） | 可选 | 安装 tree-sitter 语法时编译 parser |
@@ -44,7 +44,7 @@ README.md / SPEC.md / AGENTS.md
 
 ## 第一次启动
 
-1. 用 Start Menu 的 Emacs 或 `runemacs.exe` 启动即可；没有文件参数时会先显示启动首页，`init.el` 会自动 `package-initialize`。
+1. 用 Start Menu 的 Emacs 或 `runemacs.exe` 启动即可；没有文件参数时首屏是 `*scratch*`，`init.el` 会自动 `package-initialize`。
 2. 缺包时 `use-package :ensure t` 会从清华 MELPA 镜像安装（需要网络）。
 3. 需要时手动补装：`M-x package-install RET <包名>`，但请先读 SPEC 的准入清单。
 

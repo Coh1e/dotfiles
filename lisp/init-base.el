@@ -41,7 +41,7 @@
   "默认工作目录；Windows 上就是 %USERPROFILE%。
 
 无参数启动时它成为初始缓冲区的 `default-directory'，因此 `find-file'、
-`dired'、启动首页和「没有项目也没有当前文件」时的侧边文件树都从主目录开始。
+`dired' 和「没有项目也没有当前文件」时的侧边文件树都从主目录开始。
 带文件启动时文件缓冲区仍使用文件自己的目录，不受影响。")
 
 (setq default-directory my/default-directory)

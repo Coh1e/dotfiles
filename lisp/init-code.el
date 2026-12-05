@@ -1,4 +1,4 @@
-;;; init-code.el --- treesit、eglot、xref、flymake、diff-hl、magit、终端 -*- lexical-binding: t; -*-
+;;; init-code.el --- treesit、eglot、xref、flymake、diff-hl、外部终端跳板 -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 ;; 读代码的主战场：原生 treesit（有语法才接管）、按需启动的 eglot、xref 引用查找
@@ -9,7 +9,7 @@
 
 (eval-when-compile (require 'use-package))
 
-;; 由 init.el 定义 / 由 eshell 提供，编译期声明为动态变量。
+;; 由 init.el 定义，编译期声明为动态变量。
 (defvar my/var)
 
 ;;; ---- project.el ----
@@ -100,7 +100,7 @@
 (setq flymake-no-changes-timeout 0.5
       flymake-show-diagnostics-at-end-of-line t)
 
-;;; ---- diff-hl：边缘变更标记（]c / [c 跳转，SPC d 前缀操作） ----
+;;; ---- diff-hl：边缘变更标记（]c / [c 跳转，预览/回滚走 M-x diff-hl-*） ----
 
 (use-package diff-hl
   :ensure t
@@ -122,9 +122,11 @@
                (preserve-size . (nil . t))
                (window-parameters . ((no-other-window . t)))))
 
-(defvar shell-command-mode-map)
-(when (keymapp shell-command-mode-map)
-  (keymap-set shell-command-mode-map "q" #'quit-window))
+;; shell-command-mode 定义在 shell.el 里（Emacs 29 没有这个模式），等 shell.el 加载再挂 q；
+;; boundp 检查保证老版本上只是不挂 q，不会在加载期报错。
+(with-eval-after-load 'shell
+  (when (boundp 'shell-command-mode-map)
+    (keymap-set shell-command-mode-map "q" #'quit-window)))
 
 ;;; ---- 外部终端跳板（不绑键位，M-x 调） ----
 
@@ -141,14 +143,13 @@ eshell 保持原生态（`M-x eshell' 仍可用），这里只解决「外部终
 Windows 优先调 Windows Terminal；找不到时退回 PowerShell。"
   (interactive)
   (let* ((dir (my/project-or-file-directory))
-         (wt (executable-find "wt")))
+         (wt (executable-find "wt"))
+         (pwsh (executable-find "pwsh")))
     (cond
-     (wt
-      (start-process "my-terminal" nil wt "-d" dir))
-     ((executable-find "pwsh")
-      (start-process "my-terminal" nil (executable-find "pwsh")
-                     "-NoExit" "-Command"
-                     (format "Set-Location -LiteralPath '%s'" dir)))
+     (wt (start-process "my-terminal" nil wt "-d" dir))
+     (pwsh (start-process "my-terminal" nil pwsh
+                          "-NoExit" "-Command"
+                          (format "Set-Location -LiteralPath '%s'" dir)))
      (t (user-error "没有找到 Windows Terminal 或 PowerShell")))
     (message "已在外部终端打开：%s" (abbreviate-file-name dir))))
 

@@ -174,7 +174,9 @@
 (define-key my/sidebar-mode-map [remap dired-up-directory] #'my/sidebar-up)
 (define-key my/sidebar-mode-map [remap quit-window] #'my/sidebar-toggle)
 
-;; 侧栏开关只走 leader 的 `SPC e`；不再额外占一个 super 键（终端里也无效）。
+;; 侧栏开关只走 leader 的 `SPC e`（SPC 之外的全局键一个都不占）。
+;; 注意：侧栏优先用当前文件所在目录，外部终端优先用项目根——前者是「我要浏览哪里」，
+;; 后者是「命令该在哪跑」，两者不同，所以 `my/project-or-file-directory` 只服务终端。
 
 ;; dired 本身的行为：跟随当前目录、复制/删除递归确认、Windows 用 -al。
 (setq dired-dwim-target t
