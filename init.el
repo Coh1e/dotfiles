@@ -1,73 +1,50 @@
-;;; init.el --- 入口：版本检查、包管理、模块计时加载 -*- lexical-binding: t; -*-
+;;; init.el --- 读 C/C++ 的最小配置 -*- lexical-binding: t; -*-
 
-;;; Commentary:
-;; 这个文件只负责「顺序」和「基础设施」：版本检查、custom 隔离、package/use-package、
-;; 以及带计时的模块加载器。所有实际配置都在 lisp/init-*.el 里，按 perf → base → ui
-;; → evil → completion → code → markdown 的顺序加载。
+;; 判据见 SPEC.md §1：每一项保留都要能回答「原生为什么不够」。
+;; 进度：Day 1（能读文件）。Day 2 是 evil，Day 3 是 rg 搜索，Day 4 是字体与中文。
 
-;;; Code:
+;;; 扁平：关掉控件与打扰
+(menu-bar-mode -1)
+(tool-bar-mode -1)
+(scroll-bar-mode -1)
+(setq use-dialog-box nil
+      use-file-dialog nil
+      ring-bell-function #'ignore
+      inhibit-startup-screen t)
 
-(when (version< emacs-version "29.4")
-  (error "这套配置需要 Emacs 29.4 或更高版本（当前 %s）" emacs-version))
+(blink-cursor-mode -1)
+(setq-default cursor-type 'box)
 
-(defvar my/root
-  (file-name-directory (or load-file-name buffer-file-name))
-  "本仓库根目录。")
+(when (fboundp 'context-menu-mode)
+  (context-menu-mode -1))
+(when (display-graphic-p)
+  (tooltip-mode -1))
 
-(add-to-list 'load-path (expand-file-name "lisp" my/root))
+;;; 主题：内建 modus，去盒线
+(load-theme 'modus-vivendi t)
+(set-face-attribute 'mode-line nil :box nil :underline nil)
+(set-face-attribute 'mode-line-inactive nil :box nil)
 
-(defvar my/var (expand-file-name "var/" my/root)
-  "运行时状态目录：custom、备份、历史、profiler 报告都落在这里。")
-(unless (file-exists-p my/var)
-  (make-directory my/var t))
+;;; 不在被 review 的仓库里留垃圾文件
+(setq make-backup-files nil
+      create-lockfiles nil
+      auto-save-default nil)
 
-;; Customize 的写入隔离到 var/custom.el，不再污染仓库根目录。
-(setq custom-file (expand-file-name "custom.el" my/var))
-(when (file-exists-p custom-file)
-  (load custom-file nil 'nomessage))
+;;; 启动目录；Customize 的写入隔离到 custom.el
+(setq default-directory (expand-file-name "~/"))
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(load custom-file t t)
 
-(defvar native-comp-async-report-warnings-errors)
+;;; C/C++：内建 CC Mode，bsd 缩进
+(setq-default c-default-style "bsd")
 
-;; 只「激活已装包」，不解析 2.6MB 的归档索引：正常启动省掉 package.el 的加载与
-;; 索引解析（~100ms）。真缺包时，下面的 my/ensure-package 才加载 package.el 并联网。
-(setq package-archives
-      '(("gnu"    . "https://elpa.gnu.org/packages/")
-        ("nongnu" . "https://elpa.nongnu.org/nongnu/")
-        ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")))
-(setq package-native-compile t
-      native-comp-async-report-warnings-errors 'silent)
-(package-activate-all)
+;;; 首屏
+(setq initial-scratch-message
+      ";; C-x C-f 打开文件    M-x rgrep 搜代码    C-h 查用法\n;; 没有菜单、没有侧栏、没有 dashboard。\n")
 
-(defun my/ensure-package (name args _state &optional _no-refresh)
-  "同 `use-package-ensure-elpa'，但只有缺包时才加载 package.el 和归档索引。"
-  (dolist (ensure args)
-    (let ((package (or (and (eq ensure t) (use-package-as-symbol name)) ensure)))
-      (when (and package (not (package-installed-p package)))
-        (require 'package)
-        (unless package--initialized
-          (package-initialize))
-        (unless package-archive-contents
-          (package-refresh-contents))
-        (package-install package)))))
-
-(require 'use-package)
-(setq use-package-always-ensure nil
-      use-package-ensure-function #'my/ensure-package
-      use-package-expand-minimally nil
-      use-package-verbose nil
-      use-package-minimum-reported-time 0.2)
-
-(defvar my/module-load-times nil
-  "各模块加载耗时，元素为 (模块名 . 秒)，供 `my/benchmark-startup' 排序输出。")
-
-(defun my/load-module (name)
-  "加载 lisp/init-NAME.el，并把耗时记进 `my/module-load-times'。"
-  (let ((time (float-time))
-        (file (expand-file-name (format "lisp/init-%s.el" name) my/root)))
-    (load file nil t)
-    (push (cons name (- (float-time) time)) my/module-load-times)))
-
-(mapc #'my/load-module '(perf base ui evil completion code markdown))
+;;; 启动耗时：一行汇报，够做「不回退」的对比
+(add-hook 'emacs-startup-hook
+          (lambda () (message "init: %s" (emacs-init-time))))
 
 (provide 'init)
 ;;; init.el ends here
