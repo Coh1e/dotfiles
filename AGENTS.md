@@ -43,7 +43,9 @@ git status --porcelain
 ## 4. 结构约定
 
 - 只有 `init.el`：不建模块、不建 `early-init.el`、不建 Leader、不自写 `mode-line-format`。
-- 自定义函数统一 `my/` 前缀（当前没有）。
+- 自定义函数统一 `my/` 前缀：`my/elpa-dir`（找 elpa 目录）、`my/rg`（唯一搜索入口）。
+- 外部命令依赖 PATH 上的 `rg`；从 Start Menu 启动的 Emacs 继承用户 PATH（含 scoop shims），
+  在精简过 PATH 的 shell 里跑 batch 校验时要手动把 `~/scoop/shims` 加进去。
 - 运行时状态落在仓库内的 `custom.el` 与 `var/`，两者都已 gitignore。
 
 ## 5. 性能
@@ -60,18 +62,27 @@ git status --porcelain
 
 ### 5.2 本机基线
 
-2026-12-06 首测：Windows + Emacs 31.1（scoop），仓库内运行时目录已清空。
+2026-12-06 实测：Windows + Emacs 31.1（scoop），Day 1–4 全部落地后。
 
 | 指标 | 数值 |
 | --- | --- |
-| GUI `emacs-init-time` | 0.56 s（3 次：0.565 / 0.563 / 0.557） |
-| 其中 `modus-vivendi` | ≈ 0.26 s（同一份配置注释掉 `load-theme` 后中位数 0.300） |
+| GUI `emacs-init-time` | 0.71–0.74 s（3 次：0.737 / 0.713 / 0.727） |
+| 其中 `modus-vivendi` | ≈ 0.26 s |
+| 其中 `evil` | ≈ 0.13 s |
+| 其中字体（Consolas + YaHei） | ≈ 0.02 s |
 | 同窗口 `emacs -Q` | 0.19–0.21 s |
-| batch `--batch -l init.el` 的 init 时间 | 6.3–6.7 ms（整进程约 240 ms，绝大部分是 Emacs 本体） |
+| batch `--batch -l init.el` | init 6.8–11.3 ms；整进程 528–553 ms（含约 230 ms 的进程启动） |
 
 主题是唯一的大头，而且必须留在启动路径上（挪到首帧之后会先亮后暗）。想省这 0.26 s 只有
-两条路：换内建轻主题（`wombat` 约 0.02 s），或接受首帧闪烁。判断改动好坏只看同一段时间
-内的前后相对差，不要跨时段比较绝对值——本机实测波动可达 ±0.2 s。
+两条路：换内建轻主题（`wombat` 约 0.02 s），或接受首帧闪烁。
+
+`init.el` 故意不在启动时加载 `package.el`：只 `(require 'package)` 就要 0.21 s，再激活
+elpa 里的 autoloads 又约 0.2 s。evil 直接从 `elpa/evil-*/` 挂到 `load-path`，只有缺包那
+一次才走 `package-install`。
+
+旧配置（tag `pre-minimal`）的 GUI 记录是 0.61–0.70 s，所以现在大致持平：配置小了十倍，
+但 theme 与 evil 两项本来就在旧配置里。判断改动好坏只看同一段时间内的前后相对差，
+不要跨时段比较绝对值——本机实测波动可达 ±0.2 s。
 
 ### 5.3 排查
 

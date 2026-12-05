@@ -25,6 +25,12 @@
 (set-face-attribute 'mode-line nil :box nil :underline nil)
 (set-face-attribute 'mode-line-inactive nil :box nil)
 
+;;; 字体：等宽 Consolas，中文回退 Microsoft YaHei
+(when (display-graphic-p)
+  (set-face-attribute 'default nil :family "Consolas" :height 110)
+  (dolist (charset '(han cjk-misc))
+    (set-fontset-font t charset "Microsoft YaHei")))
+
 ;;; 不在被 review 的仓库里留垃圾文件
 (setq make-backup-files nil
       create-lockfiles nil
