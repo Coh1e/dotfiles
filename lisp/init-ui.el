@@ -206,9 +206,7 @@
 (define-key my/sidebar-mode-map [remap dired-up-directory] #'my/sidebar-up)
 (define-key my/sidebar-mode-map [remap quit-window] #'my/sidebar-toggle)
 
-;; keymap-global-set 会做 key-valid-p 校验，而 super 修饰键只在 GUI 上有意义；
-;; 这里直接用 define-key，终端下也安全（Windows 上优先用 SPC e）。
-(define-key (current-global-map) (kbd "s-B") #'my/sidebar-toggle)
+;; 侧栏开关只走 leader 的 `SPC e`；不再额外占一个 super 键（终端里也无效）。
 
 ;; dired 本身的行为：跟随当前目录、复制/删除递归确认、Windows 用 -al。
 (setq dired-dwim-target t

@@ -1,9 +1,9 @@
 ;;; init-evil.el --- Evil 模态、evil-collection、jk、SPC Leader -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; Vim 模态是这套配置的主交互层：evil + evil-collection 统一 dired/magit/xref/flymake
-;; 的键位；jk 自实现退出插入（不引入 evil-escape）；SPC Leader 对齐 VS Code 常用操作；
-;; Windows 下进入普通模式自动关输入法，避免中文挡住 vim 命令。
+;; Vim 模态是这套配置的主交互层：evil + evil-collection 统一 dired/xref/flymake 的键位；
+;; jk 自实现退出插入（不引入 evil-escape）；SPC Leader 只保留 4 个「内建没有或明显更快」
+;; 的键（规则见 SPEC §3）；Windows 下进入普通模式自动关输入法，避免中文挡住 vim 命令。
 
 ;;; Code:
 
@@ -18,9 +18,6 @@
 (defvar evil-mode-buffers nil)
 (defvar evil-state)
 
-;; 由 init-ui.el 定义；首页通过 SPC h 打开。
-(declare-function my/dashboard-show "init-ui" ())
-
 ;; 这些 defcustom 属于 evil，加载前先预置，编译器无需认识它们。
 (with-no-warnings
   (setq evil-want-integration t
@@ -32,6 +29,12 @@
 (use-package evil
   :ensure t
   :config
+  ;; gd 默认先试 imenu，会跳到同名局部符号上；review 时以 LSP/major-mode 的
+  ;; 定义为准，所以把 xref 提到第一位，imenu 与文本搜索只做兜底。
+  (setq evil-goto-definition-functions
+        '(evil-goto-definition-xref
+          evil-goto-definition-imenu
+          evil-goto-definition-search))
   (evil-mode 1))
 
 (use-package evil-collection
@@ -74,45 +77,16 @@
       (call-interactively #'project-find-file)
     (call-interactively #'find-file)))
 
-(defvar my/diff-map
-  (define-keymap
-    "n" '("下一个差异块" . diff-hl-next-hunk)
-    "p" '("上一个差异块" . diff-hl-previous-hunk)
-    "h" '("预览当前差异块" . diff-hl-show-hunk)
-    "r" '("回滚当前差异块" . diff-hl-revert-hunk)
-    "s" '("暂存当前差异块" . diff-hl-stage-dwim)))
-
-(defvar my/code-map
-  (define-keymap
-    "e" '("启动或关闭 LSP" . eglot)
-    "a" '("代码动作" . eglot-code-actions)
-    "r" '("重命名符号" . eglot-rename)
-    "f" '("格式化当前文件" . eglot-format-buffer)
-    "d" '("本文件诊断列表" . flymake-show-buffer-diagnostics)
-    "n" '("下一处诊断" . flymake-goto-next-error)
-    "p" '("上一处诊断" . flymake-goto-prev-error)
-    "c" '("注释当前行/选区" . comment-line)))
-
 (defvar my/leader-map
   (define-keymap
     "SPC" '("执行命令 M-x" . execute-extended-command)
-    "f" '("项目内找文件" . my/find-file)
     "s" '("项目内全局搜索" . my/search-project)
     "b" '("切换缓冲区" . consult-buffer)
-    "e" '("开关左侧文件树" . my/sidebar-toggle)
-    "g" '("Git 状态 (magit)" . magit-status)
-    "j" '("跳到定义" . xref-find-definitions)
-    "r" '("查找引用" . xref-find-references)
-    "l" '("跳到指定行" . consult-goto-line)
-    "o" '("大纲 / 符号" . consult-outline)
-    "d" (cons "差异块" my/diff-map)
-    "c" (cons "代码 / LSP" my/code-map)
-    "p" '("切换项目" . project-switch-project)
-    "." '("最近打开的文件" . consult-recent-file)
-    "h" '("回到启动首页" . my/dashboard-show)
-    "k" '("关闭当前缓冲区" . kill-current-buffer)
-    "t" '("开关底部终端" . my/toggle-terminal)
-    "w" '("保存文件" . save-buffer)))
+    "e" '("开关左侧文件树" . my/sidebar-toggle))
+  "Leader 只放两类键：内建没有等价能力，或明显比内建更快。
+
+新增键必须先写进 SPEC §3 并说明「为什么原生不够」；其余一律用内建键、
+evil 原生键（gd、:）或 M-x。")
 
 (evil-define-key '(normal visual) 'global (kbd "SPC") my/leader-map)
 

@@ -67,6 +67,9 @@ git status --porcelain
 
 - 顺序固定：`perf → base → ui → evil → completion → code → markdown`（见 `init.el`）。
 - 模块内命名统一 `my/` 前缀；全局键位只走 `my/leader-map`（`SPC` 前缀）与 `C-c m`（Markdown）。
+- Leader 只放两类键：内建没有等价能力，或明显比内建更快（判据与四个键见 `SPEC.md` §3.1）。
+  加键前先问「原生为什么不够」，答案写进 SPEC §3；没有这条理由就不加，别按别的编辑器的
+  对照表铺键位。原生键位清单见 SPEC §3.2，不要重复绑定。
 - 全局状态目录统一用 `my/var`（`var/`），不要再往仓库根写运行时文件。
 - 保持 `evil-mode-buffers` 的 workaround（evil 1.15 + Emacs 31，evil#1983）。
 - 已知可忽略的编译警告：`init-evil.el` 中 3 条 `evil-delay` / `evil-define-key*` / `evil-normal-state` 的 "might not be defined at runtime"。它们来自 evil 的宏展开，运行时有 `use-package evil` 保证已加载；不要为了消警告改成 `require 'evil` 提前加载，那会让 `evil-want-keybinding=nil` 失效（evil-collection 会告警）。

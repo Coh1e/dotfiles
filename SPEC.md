@@ -16,7 +16,7 @@
 | mode-line | 只有 6 段，顺序固定：`[EVIL状态]` 修改标记(`+`/`-`) 文件名 `行:列` `[git分支]` 主模式 |
 | tab-line | `tab-line-mode` 全局开启，按窗口 buffer 列表分组，名称截断，隐藏新建/关闭按钮；排除 dired/comint/eshell |
 | 行号 | `prog-mode` 开启（绝对行号）；Markdown / comint / shell / eshell / term 关闭 |
-| 侧边文件树 | dired side window，左 28 列，宽度固定；点文件隐藏、详情隐藏；`SPC e` 或 `s-B` 开关；`RET` 在正文窗口打开、`h` 返回上级 |
+| 侧边文件树 | dired side window，左 28 列，宽度固定；点文件隐藏、详情隐藏；`SPC e` 开关；`RET` 在正文窗口打开、`h` 返回上级 |
 | 底部终端 | eshell 底部 side window，高 16 行，`SPC t` 开关 |
 | 启动首页 | 无文件/目录参数启动时，首帧显示的就是 `*dashboard*`：启动耗时、GC 次数、模块耗时 Top2，最近文件（recentf，最多 8 条）、最近目录（最多 6 条，主目录固定第一行）；只读，`RET` 打开、`TAB`/`n`/`p` 移动、`g` 刷新、`q` 退出；由内建 `button` + `recentf` 实现，零第三方包 |
 | 命令面板 / 按键提示 | `M-x` + vertico 纵向列表 + marginalia 注解；前缀键空闲 0.6s 后 which-key 在底部 side window（slot 1，避开 eshell）显示后续键位；不做 posframe 悬浮面板 |
@@ -27,40 +27,40 @@
 
 ## 3. 快捷键规格
 
-| 想做的事 | VS Code | 本配置 | Vim/Evil 原生 |
-| --- | --- | --- | --- |
-| 命令面板 | `Ctrl+Shift+P` | `SPC SPC`（M-x + vertico + which-key 面板） | `:` |
-| 回到启动首页 | — | `SPC h`（`M-x my/dashboard-show`） | — |
-| 快速找文件 | `Ctrl+P` | `SPC f` | `:e` |
-| 全局搜索 | `Ctrl+Shift+F` | `SPC s`（ripgrep） | `:grep` |
-| 文件树 | `Ctrl+B` | `SPC e`（或 `s-B`） | `:Ex` |
-| 切换缓冲区 | `Ctrl+Tab` | `SPC b` | `:b` |
-| 跳到行 | `Ctrl+G` | `SPC l` | `:N` |
-| 大纲/符号 | `Ctrl+Shift+O` | `SPC o` | `:tag` |
-| 跳到定义 | `F12` | `SPC j` / `gd` | `gd` |
-| 查找引用 | `Shift+F12` | `SPC r` | — |
-| Git 面板 | `Ctrl+Shift+G` | `SPC g`（magit） | `:Git` |
-| 差异块跳转 | F7/F8 | `]c` / `[c` | — |
-| 预览/回滚差异块 | — | `SPC d h` / `SPC d r` | — |
-| 底部终端 | ``Ctrl+` `` | `SPC t`（eshell） | `:term` |
-| 保存 | `Ctrl+S` | `:w` / `SPC w` | `:w` |
-| 关闭缓冲区 | `Ctrl+W` | `SPC k` / `:q` | `dd`/`:q` |
-| 注释行 | `Ctrl+/` | `SPC c c` | `gcc` |
-| 代码动作 / 重命名 | `Ctrl+.` | `SPC c a` / `SPC c r` | — |
-| 诊断列表 | `Ctrl+Shift+M` | `SPC c d` | — |
-| 启动/关闭 LSP | — | `SPC c e`（eglot） | — |
-| 退出插入模式 | — | `jk`（或 `ESC`） | `ESC` |
-| Markdown 阅读/源码 | `Ctrl+Shift+V` | `C-c m t` | — |
-| Markdown 大纲 | — | `C-c m o` | — |
-| 放大/缩小标题 | — | `C-c m +` / `C-c m -` | — |
+准入规则：Leader（`SPC`）只放两类键——**内建没有等价能力**，或**明显比内建更快**。
+其余一律用内建键位、evil 原生键或 `M-x`。新增键必须先在本节登记，并写清「为什么原生
+不够」；没有这条理由的键不加。
 
-补充键位：`C-<tab>` / `C-S-<tab>` 切换标签页；`M-g i` 当前文件符号（`consult-imenu`）；
-`SPC p` 切换项目、`SPC .` 最近文件；`SPC d n` / `SPC d p` 下一个/上一个差异块、
-`SPC d s` 暂存差异块；`C-c m 0` 复位 Markdown 标题缩放。`s-B` 只在 GUI 生效，
-终端用 `SPC e`。
+### 3.1 Leader（4 个）
 
-约束：全局键位只通过 `my/leader-map`（`SPC` 前缀）与 `C-c m` 暴露；`]c` / `[c` 是
-`prog-mode-map` 的局部键。新增全局键必须先写入本节。
+| 键 | 做什么 | 为什么不是原生 |
+| --- | --- | --- |
+| `SPC SPC` | `M-x`（vertico + marginalia） | 1 键换 3 键，且是唯一的发现入口 |
+| `SPC s` | 项目内 ripgrep（`my/search-project`） | `C-x p g` 无实时预览；缺 rg 时明确报错 |
+| `SPC b` | `consult-buffer` | `C-x b` 无预览与注解 |
+| `SPC e` | 开关左侧文件树 | 侧栏是这套配置自造的能力，原生没有 |
+
+### 3.2 原生键位（不重复绑定）
+
+| 想做的事 | 键 | 来源 |
+| --- | --- | --- |
+| 跳到定义 | `gd` | evil `evil-goto-definition`，xref 优先 |
+| 查找引用 | `M-?` | `xref-find-references` |
+| 符号 / 大纲 | `M-g i` | `imenu` 槽位，命令为 `consult-imenu` |
+| 跳行 | `:N` | evil-ex |
+| 保存 / 关闭 | `:w` / `:q` / `:bd` | evil-ex |
+| 找文件 | `C-x p f`（项目内）/ `C-x C-f` | project.el |
+| 切换项目 | `C-x p p` | project.el |
+| 最近文件 | `M-x consult-recent-file` | 无默认键，走 M-x |
+| 编译 / 错误跳转 | `C-x p c`，然后 `M-g n` / `M-g p` | project.el + `next-error` |
+| 一次性命令 | `M-&`（异步）/ `M-!` | 内建 |
+| 注释 | `M-;` | `comment-dwim` |
+| 代码动作 / 重命名 / 诊断 | `M-x eglot-code-actions` 等 | eglot 按需加载，命令走 M-x |
+
+### 3.3 模式局部键（不占全局）
+
+- Markdown：`C-c m t` 阅读/源码、`C-c m o` 大纲、`C-c m +` / `-` / `0` 标题缩放。
+- 差异块：`]c` / `[c`（`prog-mode-map`，普通态）。
 
 ## 4. 插件准入清单（Allowlist）
 
