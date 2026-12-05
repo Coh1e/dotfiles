@@ -95,7 +95,7 @@ git status --porcelain
 | 指标 | 数值 |
 | --- | --- |
 | batch 冷启动（`-l early-init.el -l init.el` 到 benchmark） | 449–454 ms（中位数 450；独立进程间仍可能 ±100 ms 波动） |
-| GUI 冷启动 | 待使用者复测：启动路径已删掉首页/which-key/tab-line，`emacs-init-time` 预计略低于 0.54 s |
+| GUI 冷启动 | `emacs-init-time` 0.61–0.70 s（3 次 GUI 冒烟）。与旧记录的 0.54 s 不同源，要比较得同机 A/B |
 | 模块排行 | evil ≈ 0.20–0.22 s、ui ≈ 0.12–0.13 s、completion ≈ 0.015–0.02 s、code ≈ 0.012–0.014 s、其余 ≤ 0.01 s |
 | 字节编译 | 0 error；3 条已知 evil 宏展开 warning（见 §4） |
 
