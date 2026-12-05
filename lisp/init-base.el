@@ -31,6 +31,21 @@
       split-width-threshold 120
       split-height-threshold 80)
 
+;;; ---- 默认工作目录：无参数启动时落在 %USERPROFILE% ----
+
+(defvar my/default-directory
+  (file-name-as-directory
+   (expand-file-name (if (eq system-type 'windows-nt)
+                         (or (getenv "USERPROFILE") "~")
+                       "~")))
+  "默认工作目录；Windows 上就是 %USERPROFILE%。
+
+无参数启动时它成为初始缓冲区的 `default-directory'，因此 `find-file'、
+`dired'、启动首页和「没有项目也没有当前文件」时的侧边文件树都从主目录开始。
+带文件启动时文件缓冲区仍使用文件自己的目录，不受影响。")
+
+(setq default-directory my/default-directory)
+
 ;;; ---- 备份 / 自动保存 / 历史集中到 var/ ----
 
 (defvar my/backup-dir (expand-file-name "backups/" my/var))

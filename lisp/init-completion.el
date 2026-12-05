@@ -43,7 +43,7 @@
   "项目内全局搜索（ripgrep）；没有 rg 时明确报错而不是静默降级。"
   (interactive)
   (unless (executable-find "rg")
-    (user-error "没有找到 ripgrep：先 `winget install BurntSushi.ripgrep.MSVC` 再重开 Emacs"))
+    (user-error "没有找到 ripgrep：安装后重开 Emacs（依赖说明见 README.md）"))
   (consult-ripgrep (or (ignore-errors (project-root (project-current t)))
                        default-directory)))
 

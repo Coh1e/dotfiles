@@ -18,6 +18,9 @@
 (defvar evil-mode-buffers nil)
 (defvar evil-state)
 
+;; 由 init-ui.el 定义；首页通过 SPC h 打开。
+(declare-function my/dashboard-show "init-ui" ())
+
 ;; 这些 defcustom 属于 evil，加载前先预置，编译器无需认识它们。
 (with-no-warnings
   (setq evil-want-integration t
@@ -106,6 +109,7 @@
     "c" (cons "代码 / LSP" my/code-map)
     "p" '("切换项目" . project-switch-project)
     "." '("最近打开的文件" . consult-recent-file)
+    "h" '("回到启动首页" . my/dashboard-show)
     "k" '("关闭当前缓冲区" . kill-current-buffer)
     "t" '("开关底部终端" . my/toggle-terminal)
     "w" '("保存文件" . save-buffer)))
