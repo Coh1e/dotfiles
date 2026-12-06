@@ -36,6 +36,8 @@
 - **Emacs 原生**：`C-x C-f`、`C-x p f`、`M-g n`、`M-x`、`C-h`。
 
 搜索只有一个入口：`M-x my/rg`（ripgrep），结果进可跳转的 `*compilation*`，用 `M-g n` / `M-g p` 走。
+`*compilation*` 里的 ANSI 转义要变成颜色（`ansi-color-compilation-filter`），输出自动跟到底部
+（`compilation-scroll-output` 为 t）——这两条来自 Tsoding 的配置，都属于「修缺陷」而不是加功能。
 
 ## 4. 准入
 

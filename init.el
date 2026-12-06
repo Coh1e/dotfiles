@@ -53,6 +53,10 @@
     (compile (format "rg --vimgrep --no-heading --color=never -e %s ."
                      (shell-quote-argument pattern)))))
 
+;;; 编译输出：ANSI 颜色可读，输出跟到底部
+(setq compilation-scroll-output t)
+(add-hook 'compilation-filter-hook #'ansi-color-compilation-filter)
+
 ;;; 首屏
 (setq initial-scratch-message
       ";; C-x C-f 打开文件    M-x my/rg 搜代码    C-h 查用法\n;; 没有菜单、没有侧栏、没有 dashboard。\n")
