@@ -7,8 +7,9 @@
 ## 1. 红线
 
 1. **零 AI 依赖**：不引入任何 AI / LLM / Copilot / Agent 插件，不在启动路径里调用外部模型 API。
-2. **单文件**：配置就是 `init.el`。新增文件前先用「可删性」判据过关并写进 SPEC；不建
-   `early-init.el`，不拆模块。
+2. **两文件**：配置是 `init.el` + `early-init.el`。`early-init.el` 只许放首帧参数
+   （`default-frame-alist`），不许 `require` 第三方包、不许加载 `lisp/` 模块。新增其它
+   文件前必须先用「可删性」判据过关并写进 SPEC。
 3. **内置优先**：内建能做的绝不装包；唯一第三方包是 `evil`（见 SPEC §4）。
 4. 不把 `elpa/`、`var/`、`eln-cache/`、`tree-sitter/`、`*.elc` 纳入版本控制。
 
@@ -29,12 +30,12 @@
 $emacs = "$env:USERPROFILE\scoop\shims\emacs.exe"
 
 # 1) 无头加载：退出码 0，且没有 warning
-& $emacs --batch -l init.el
+& $emacs --batch -l early-init.el -l init.el
 
 # 2) 冷启动：前后各 3 次，取中位数，写进提交说明
-1..3 | ForEach-Object { & $emacs --batch -l init.el --eval '(princ (emacs-init-time))' }
+1..3 | ForEach-Object { & $emacs --batch -l early-init.el -l init.el --eval '(princ (emacs-init-time))' }
 
-# 3) GUI 冒烟：runemacs 启动，确认无菜单栏、无白边、主题正确、中文不歪后关闭
+# 3) GUI 冒烟：runemacs 启动，确认无菜单栏、无白边、首帧不白闪、主题正确、中文不歪后关闭
 
 # 4) 工作区干净（运行时文件都被 .gitignore 挡住）
 git status --porcelain
@@ -42,7 +43,8 @@ git status --porcelain
 
 ## 4. 结构约定
 
-- 只有 `init.el`：不建模块、不建 `early-init.el`、不建 Leader、不自写 `mode-line-format`。
+- 两个文件：`init.el`（全部配置）+ `early-init.el`（只放首帧参数）。不建模块、不建 Leader、
+  不自写 `mode-line-format`。
 - 自定义函数统一 `my/` 前缀：`my/elpa-dir`（找 elpa 目录）、`my/rg`（唯一搜索入口）。
 - 外部命令依赖 PATH 上的 `rg`；从 Start Menu 启动的 Emacs 继承用户 PATH（含 scoop shims），
   在精简过 PATH 的 shell 里跑 batch 校验时要手动把 `~/scoop/shims` 加进去。
@@ -55,7 +57,7 @@ git status --porcelain
 ### 5.1 测量
 
 1. 同一台机器、同一 Emacs、空闲时，改动前后各跑 3 次
-   `emacs --batch -l init.el --eval '(princ (emacs-init-time))'`，取中位数。
+   `emacs --batch -l early-init.el -l init.el --eval '(princ (emacs-init-time))'`，取中位数。
 2. GUI 内看 `*Messages*` 里 `emacs-startup-hook` 打印的那行 `init: …`。
 3. 改了启动路径（任何顶层 `setq`、`load`、`require`）必须重测；纯文档改动不跑。
 4. 提交说明写「改前 → 改后」的中位数。
@@ -66,12 +68,14 @@ git status --porcelain
 
 | 指标 | 数值 |
 | --- | --- |
-| GUI `emacs-init-time` | 0.71–0.74 s（3 次：0.737 / 0.713 / 0.727） |
+| GUI `emacs-init-time` | 0.64–0.66 s（3 次：0.661 / 0.638 / 0.662） |
 | 其中 `modus-vivendi` | ≈ 0.26 s |
 | 其中 `evil` | ≈ 0.13 s |
-| 其中字体（Consolas + YaHei） | ≈ 0.02 s |
 | 同窗口 `emacs -Q` | 0.19–0.21 s |
-| batch `--batch -l init.el` | init 6.8–11.3 ms；整进程 528–553 ms（含约 230 ms 的进程启动） |
+| batch `--batch -l early-init.el -l init.el` | init 8.0–10.7 ms；整进程 538–565 ms（含约 230 ms 的进程启动） |
+
+字体（`Consolas-11`）与首帧底色现在都由 `early-init.el` 在**建窗之前**给出，所以启动过程里
+没有「先白后黑」，`init.el` 只补中文的 fontset 回退。
 
 主题是唯一的大头，而且必须留在启动路径上（挪到首帧之后会先亮后暗）。想省这 0.26 s 只有
 两条路：换内建轻主题（`wombat` 约 0.02 s），或接受首帧闪烁。
@@ -88,7 +92,8 @@ elpa 里的 autoloads 又约 0.2 s。evil 直接从 `elpa/evil-*/` 挂到 `load-
 
 1. 卡顿：`M-x profiler-start` → 复现 → `M-x profiler-stop`，看 `*cpu-profile*`。
 2. 启动变慢：先看 `init.el` 顶层有没有新增同步工作，再对照 5.2。
-3. GUI 白屏或闪烁：检查主题是否在首帧前加载完；`init.el` 里 `load-theme` 必须在设置 face 之前。
+3. GUI 白闪：首帧在 `init.el` 之前就建好了，所以底色/前景/字体必须由 `early-init.el` 的
+   `default-frame-alist` 给出；`init.el` 里的 `load-theme` 只负责后续的精调。
 4. 中文变方块：检查 `Consolas` 与 `Microsoft YaHei` 是否都在机器上。
 
 ## 6. 提交约定

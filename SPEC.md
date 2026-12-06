@@ -17,6 +17,7 @@
 | 元素 | 规格 |
 | --- | --- |
 | 形态 | GUI，控件全关：menu-bar / tool-bar / scroll-bar / 系统对话框 / tooltip / 右键菜单 |
+| 首帧 | 无白闪：`early-init.el` 在建窗之前把首帧底色/前景/字体钉成 modus-vivendi 的配色（`#000000` / `#ffffff` / `Consolas-11`） |
 | 主题 | 内建 `modus-vivendi`；只允许改 `font-lock` 那组 face 的对比度 |
 | 扁平 | `mode-line` / `mode-line-inactive` 去 `:box` 与 `:underline` |
 | 光标 | 块状、不闪 |
@@ -62,7 +63,7 @@
 
 ## 6. 不做
 
-- 不拆模块：配置就是一个 `init.el`，长到 200 行再谈拆分；不建 `early-init.el`。
+- 不拆模块：配置就是一个 `init.el` 加一个只放首帧参数的 `early-init.el`，长到 200 行再谈拆分。
 - 不建 Leader、不自写 mode-line、不建自有首页。
 - 不在 Emacs 里管 git：`C-x v d` 看差异够用。
 - 不默认起 LSP server，暂时不建 TAGS。

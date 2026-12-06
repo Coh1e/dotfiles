@@ -3,7 +3,8 @@
 一套为「读 C/C++ / 定位 / 搜索 / 看 diff」服务的 Emacs 配置。仓库内容**就是**
 `~/.emacs.d`：`%USERPROFILE%\.emacs.d` 通过目录联接指向这里，改这里就是改启动配置。
 
-主场景是 Code Review，编辑是次要场景。配置只有一个 `init.el`，第三方包只有 `evil`。
+主场景是 Code Review，编辑是次要场景。配置就是 `init.el` 加一个只放首帧参数的
+`early-init.el`（用来消掉启动时的白闪），第三方包只有 `evil`。
 
 ## 怎么启动
 
