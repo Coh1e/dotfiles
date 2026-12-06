@@ -40,8 +40,10 @@
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (load custom-file t t)
 
-;;; C/C++：内建 CC Mode，bsd 缩进
-(setq-default c-default-style "bsd")
+;;; C/C++：内建 CC Mode，bsd 缩进 + 4 空格（bsd 自带 8；缩进一律用空格，不混 tab）
+(setq-default c-default-style "bsd"
+              c-basic-offset 4
+              indent-tabs-mode nil)
 
 ;;; 搜索：rg 是唯一入口
 (defun my/rg (pattern)

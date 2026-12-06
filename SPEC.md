@@ -39,6 +39,8 @@
 `*compilation*` 里的 ANSI 转义要变成颜色（`ansi-color-compilation-filter`），输出自动跟到底部
 （`compilation-scroll-output` 为 t）——这两条来自 Tsoding 的配置，都属于「修缺陷」而不是加功能。
 
+C/C++ 缩进：`c-default-style` 为 `bsd`，`c-basic-offset` 显式设 4（bsd 自带 8），`indent-tabs-mode` 关（缩进只用空格；`makefile-mode` 会自己把 tab 打开）。
+
 ## 4. 准入
 
 第三方包只允许一个：
