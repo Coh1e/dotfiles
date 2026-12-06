@@ -1,7 +1,7 @@
 # AGENTS.md
 
-本仓库就是 `~/.emacs.d`（`%USERPROFILE%\.emacs.d` 通过目录联接指向这里），任何改动都会
-影响使用该目录的 Emacs。`SPEC.md` 是界面、键位、准入与性能的唯一权威来源；本文件只写
+本仓库就是 `~/.emacs.d`（实际目录通过目录联接指向这里），任何改动都会
+影响使用该用户的 Emacs。`SPEC.md` 是界面、键位、准入与性能的唯一权威来源；本文件只写
 执行约束、验证流程、本机基线与排错，不重复规格。
 
 ## 1. 红线
@@ -24,7 +24,7 @@
 
 ## 3. 改完必须跑
 
-先确认 `emacs --version` 为 29.4+。下面的路径是本机实测值：
+先确认 `emacs --version` 为 29.4+。下面的路径是Scoop维护的环境下的实测值：
 
 ```powershell
 $emacs = "$env:USERPROFILE\scoop\shims\emacs.exe"

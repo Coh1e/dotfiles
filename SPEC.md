@@ -66,6 +66,8 @@
 - 不拆模块：配置就是一个 `init.el` 加一个只放首帧参数的 `early-init.el`，长到 200 行再谈拆分。
 - 不建 Leader、不自写 mode-line、不建自有首页。
 - 不在 Emacs 里管 git：`C-x v d` 看差异够用。
+- 暂不启用 server 模式（`emacsclient`）：daemon 启动 0.42 s、能把每次开机的一次性启动摊掉，
+  但单进程全局状态与 client frame 的可见性要额外处理；需要时再上。
 - 不默认起 LSP server，暂时不建 TAGS。
 
 ## 7. 落地顺序
