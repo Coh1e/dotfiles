@@ -17,7 +17,7 @@
 | 元素 | 规格 |
 | --- | --- |
 | 形态 | GUI，控件全关：menu-bar / tool-bar / scroll-bar / 系统对话框 / tooltip / 右键菜单 |
-| 首帧 | 无白闪：`early-init.el` 在建窗之前把首帧底色/前景/字体钉成 modus-vivendi 的配色（`#000000` / `#ffffff` / `Consolas-11`） |
+| 首帧 | 无白闪：`early-init.el` 让首帧以 `visibility . nil` 建出并预设底色/前景/字体，`init.el` 在 `window-setup-hook` 里显示它。Windows 会先给新窗口刷一帧白底，所以只能「先不显示」 |
 | 主题 | 内建 `modus-vivendi`；只允许改 `font-lock` 那组 face 的对比度 |
 | 扁平 | `mode-line` / `mode-line-inactive` 去 `:box` 与 `:underline` |
 | 光标 | 块状、不闪 |

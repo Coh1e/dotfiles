@@ -94,5 +94,12 @@
 (require 'evil)
 (evil-mode 1)
 
+;;; 首帧：主题与字体都就绪后才显示窗口（首帧在 early-init.el 里是隐藏的）
+(defun my/reveal-frame ()
+  "显示首帧。早于 `window-setup-hook' 显示会看到 Windows 的白底。"
+  (make-frame-visible))
+
+(add-hook 'window-setup-hook #'my/reveal-frame)
+
 (provide 'init)
 ;;; init.el ends here

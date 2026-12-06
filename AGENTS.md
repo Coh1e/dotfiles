@@ -45,6 +45,8 @@ git status --porcelain
 
 - 两个文件：`init.el`（全部配置）+ `early-init.el`（只放首帧参数）。不建模块、不建 Leader、
   不自写 `mode-line-format`。
+- 首帧的隐藏/显示只允许出现在两处：`early-init.el` 的 `visibility . nil`，和 `init.el` 末尾
+  `my/reveal-frame` 挂到 `window-setup-hook`。别的文件不要碰 frame 可见性。
 - 自定义函数统一 `my/` 前缀：`my/elpa-dir`（找 elpa 目录）、`my/rg`（唯一搜索入口）。
 - 外部命令依赖 PATH 上的 `rg`；从 Start Menu 启动的 Emacs 继承用户 PATH（含 scoop shims），
   在精简过 PATH 的 shell 里跑 batch 校验时要手动把 `~/scoop/shims` 加进去。
@@ -68,14 +70,17 @@ git status --porcelain
 
 | 指标 | 数值 |
 | --- | --- |
-| GUI `emacs-init-time` | 0.64–0.66 s（3 次：0.661 / 0.638 / 0.662） |
+| GUI `emacs-init-time` | 0.58–0.59 s（3 次：0.579 / 0.589 / 0.579） |
+| 窗口出现在屏幕上 | ≈ 0.90 s（50 ms 采样；含约 0.25 s 进程启动） |
 | 其中 `modus-vivendi` | ≈ 0.26 s |
 | 其中 `evil` | ≈ 0.13 s |
 | 同窗口 `emacs -Q` | 0.19–0.21 s |
 | batch `--batch -l early-init.el -l init.el` | init 8.0–10.7 ms；整进程 538–565 ms（含约 230 ms 的进程启动） |
 
-字体（`Consolas-11`）与首帧底色现在都由 `early-init.el` 在**建窗之前**给出，所以启动过程里
-没有「先白后黑」，`init.el` 只补中文的 fontset 回退。
+首帧在 init 期间是**隐藏**的（`visibility . nil`），主题落到可见窗口上的那部分开销被推到
+`my/reveal-frame`，所以 `emacs-init-time` 比「可见窗口」方案低约 0.07 s。体感启动以「窗口
+出现」为准：约 0.9 s，期间屏幕上什么都不显示，也没有白帧。字体（`Consolas-11`）与首帧底色
+仍由 `early-init.el` 预设，`init.el` 只补中文的 fontset 回退。
 
 主题是唯一的大头，而且必须留在启动路径上（挪到首帧之后会先亮后暗）。想省这 0.26 s 只有
 两条路：换内建轻主题（`wombat` 约 0.02 s），或接受首帧闪烁。
@@ -92,8 +97,9 @@ elpa 里的 autoloads 又约 0.2 s。evil 直接从 `elpa/evil-*/` 挂到 `load-
 
 1. 卡顿：`M-x profiler-start` → 复现 → `M-x profiler-stop`，看 `*cpu-profile*`。
 2. 启动变慢：先看 `init.el` 顶层有没有新增同步工作，再对照 5.2。
-3. GUI 白闪：首帧在 `init.el` 之前就建好了，所以底色/前景/字体必须由 `early-init.el` 的
-   `default-frame-alist` 给出；`init.el` 里的 `load-theme` 只负责后续的精调。
+3. GUI 白闪：Windows 会先给新窗口刷一帧白底，只设背景色没用。必须让首帧以
+   `visibility . nil` 建出（`early-init.el`），再由 `window-setup-hook` 里的
+   `my/reveal-frame` 显示；采样方法见 §5.2（每 50 ms 取窗口平均亮度，出现 >200/255 即为白帧）。
 4. 中文变方块：检查 `Consolas` 与 `Microsoft YaHei` 是否都在机器上。
 
 ## 6. 提交约定
