@@ -1,0 +1,35 @@
+# Emacs 运行时状态与缓存：由 Emacs 自动重建，不属于配置
+/elpa/
+/eln-cache/
+/var/
+/tree-sitter/
+/auto-save-list/
+/transient/
+/url/
+/server/
+/bookmarks
+/bookmarks.bak
+/.cache/
+/eshell/
+/archive-contents
+/history
+/history.eld
+/recentf
+/recentf.eld
+/places
+/places.eld
+/session.*
+/custom.el
+/lisp/*.elc
+
+# 编译产物与编辑器留下的本地备份
+*.elc
+*.bak-*
+*~
+/#*#
+/.#*
+
+# 操作系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini

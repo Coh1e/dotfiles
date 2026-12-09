@@ -1,0 +1,3 @@
+# 统一按 LF 入库：Windows 上 Emacs 生成的 custom.el 工作副本是 CRLF，
+# 入库时归一化为 LF，避免不同机器/编辑器之间出现纯换行 diff。
+* text=auto eol=lf
