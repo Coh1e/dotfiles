@@ -11,7 +11,7 @@ My personal configuration files.
 ## Notes
 
 - `emacs.d/` history was imported from the former standalone `Coh1e/emacs.d`
-  repository via `git subtree`, so it can still be updated with
-  `git subtree pull --prefix=emacs.d <url> main` if needed.
+  repository via `git subtree`; that repository has since been deleted, so this
+  is now the single source of truth for the Emacs configuration.
 - Runtime state (`elpa/`, `eln-cache/`, `var/`, …) is ignored inside
   `emacs.d/` by its own `.gitignore`.
