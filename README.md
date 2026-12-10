@@ -25,8 +25,6 @@ dotfiles/
 │       └── prompt.lua     │  极简 prompt：灰色路径 + 绿色 ❯
 ├── fastfetch/
 │   └── config.jsonc       →  %XDG_CONFIG_HOME%\fastfetch
-├── starship/
-│   └── starship.toml      →  %XDG_CONFIG_HOME%\starship（备用，Clink 方案未启用）
 ├── nvim/                  →  %XDG_CONFIG_HOME%\nvim
 ├── emacs.d/               →  %USERPROFILE%\.emacs.d
 ├── scripts/
@@ -43,13 +41,12 @@ dotfiles/
 `~/.config/<name>` 是指向仓库的目录联接，所以程序读写的永远是仓库里的文件，
 改完不需要任何同步步骤（`.cmd` / `.lua` 改动重开终端即可生效）。
 
-| 配置     | 仓库内      | 目标位置                      |
-| -------- | ----------- | ----------------------------- |
-| Clink    | `clink/`     | `%XDG_CONFIG_HOME%\clink`     |
+| 配置      | 仓库内       | 目标位置                      |
+| --------- | ------------ | ----------------------------- |
+| Clink     | `clink/`     | `%XDG_CONFIG_HOME%\clink`     |
 | fastfetch | `fastfetch/` | `%XDG_CONFIG_HOME%\fastfetch` |
-| Starship | `starship/`  | `%XDG_CONFIG_HOME%\starship`  |
-| Neovim   | `nvim/`      | `%XDG_CONFIG_HOME%\nvim`      |
-| Emacs    | `emacs.d/`   | `%USERPROFILE%\.emacs.d`      |
+| Neovim    | `nvim/`      | `%XDG_CONFIG_HOME%\nvim`      |
+| Emacs     | `emacs.d/`   | `%USERPROFILE%\.emacs.d`      |
 
 用 junction（`mklink /J`）而不是符号链接，是因为它**不需要管理员权限**、可以跨盘、
 对 Git 和绝大多数程序透明。
@@ -119,7 +116,6 @@ D:\Projects\dotfiles\scripts\link.cmd
 ```cmd
 mklink /J "%XDG_CONFIG_HOME%\clink"     "D:\Projects\dotfiles\clink"
 mklink /J "%XDG_CONFIG_HOME%\fastfetch" "D:\Projects\dotfiles\fastfetch"
-mklink /J "%XDG_CONFIG_HOME%\starship"  "D:\Projects\dotfiles\starship"
 mklink /J "%XDG_CONFIG_HOME%\nvim"      "D:\Projects\dotfiles\nvim"
 ```
 

@@ -14,7 +14,6 @@ if not defined XDG_CONFIG_HOME set "XDG_CONFIG_HOME=%USERPROFILE%\.config"
 
 call :link "%DOTFILES%\clink"     "%XDG_CONFIG_HOME%\clink"
 call :link "%DOTFILES%\fastfetch" "%XDG_CONFIG_HOME%\fastfetch"
-call :link "%DOTFILES%\starship"  "%XDG_CONFIG_HOME%\starship"
 call :link "%DOTFILES%\nvim"      "%XDG_CONFIG_HOME%\nvim"
 call :link "%DOTFILES%\emacs.d"   "%USERPROFILE%\.emacs.d"
 
