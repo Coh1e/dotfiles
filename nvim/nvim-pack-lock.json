@@ -1,0 +1,21 @@
+{
+  "plugins": {
+    "fzf-lua": {
+      "rev": "ab9617d6f61075aec53d648416d61aa9c0b1f8cf",
+      "src": "https://github.com/ibhagwan/fzf-lua"
+    },
+    "gruvbox.nvim": {
+      "rev": "48262cda6a8a921b159c8ec3e21b48ccd870b7b2",
+      "src": "https://github.com/ellisonleao/gruvbox.nvim"
+    },
+    "nvim-treesitter": {
+      "rev": "a7250f678e38943f12cd72c6d962ad564626c0aa",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter",
+      "version": "'main'"
+    },
+    "nvim-treesitter-context": {
+      "rev": "67f432e59ebddc2a65535b81750cb68e73d11e01",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
+    }
+  }
+}

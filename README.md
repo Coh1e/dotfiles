@@ -7,6 +7,7 @@ My personal configuration files.
 | Path          | Description                                                    |
 | ------------- | -------------------------------------------------------------- |
 | `emacs.d/`    | Emacs configuration (`init.el` / `early-init.el`), Emacs 31 setup |
+| `nvim/`       | Minimal read-only-oriented Neovim config (treesitter + fzf-lua) |
 
 ## Notes
 
