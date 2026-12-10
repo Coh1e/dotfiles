@@ -3,10 +3,6 @@
 个人配置仓库。主力环境是 **Windows + 纯 CMD + Clink**，配置全部遵循 XDG 目录规范
 （`%XDG_CONFIG_HOME%` = `%USERPROFILE%\.config`），不依赖 PowerShell / WSL。
 
-整体思路来自这篇笔记：<https://blog.coh1e.com/zh/writing/windows-cmd-clink-xdg/>
-（CMD + Clink + fzf + fd + zoxide + fastfetch + Windows Terminal + Scoop）。
-本仓库在文章基础上做了两处增强，并把这些配置纳入 Git 管理：
-
 - 建目录联接（junction）而不是各机各改，配置只存在仓库里一份；
 - `clink/start.cmd` 额外加了 `chcp 65001`（fd/fzf/rg 输出 UTF-8，避免预览乱码）
   和 `doskey` 别名（`clink/aliases.txt`）。
@@ -18,7 +14,11 @@ dotfiles/
 ├── clink/                 →  %XDG_CONFIG_HOME%\clink
 │   ├── start.cmd          │  环境变量 + fastfetch + clink inject（唯一入口）
 │   ├── clink_settings     │  clink set 的结果（prompt.spacing / zoxide.hook …）
-│   ├── aliases.txt        │  doskey 宏：ls / cat / v / ff
+│   ├── aliases.txt        │  doskey 宏：ls / cat / ?（其余一律用显式命令）
+│   ├── cheatsheet.md      │  操作速查表（`?` 打印，唯一维护处）
+│   ├── bin/
+│   │   ├── preview.cmd    │  fzf 预览分派：目录 / 图片 / 压缩包 / 文本
+│   │   └── cheatsheet.cmd │  `? [关键词]`：打印或过滤速查表
 │   └── scripts/
 │       ├── fzf.lua        │  clink-fzf 上游脚本
 │       ├── zoxide.lua     │  clink-zoxide 上游脚本
@@ -57,9 +57,7 @@ mklink /J "C:\Users\Neo\.config\clink" "D:\Projects\dotfiles\clink"
 ```
 
 ## 新机配置
-
-参考文章：<https://blog.coh1e.com/zh/writing/windows-cmd-clink-xdg/>。
-下面是按本仓库现状整理的可直接照抄版本（CMD 中执行）。
+按本仓库现状整理的流程，请CMD 中执行。
 
 ### 0. 前提
 
@@ -71,8 +69,11 @@ mklink /J "C:\Users\Neo\.config\clink" "D:\Projects\dotfiles\clink"
 ### 1. 装程序
 
 ```cmd
-scoop install clink fzf fd zoxide fastfetch git ripgrep neovim
+scoop install clink fzf fd zoxide fastfetch git ripgrep neovim bat chafa
 ```
+
+`bat` / `chafa` 只服务于 fzf 预览（文本高亮 / 图片半块字符），`7zip` 可选，
+装了才有压缩包预览。
 
 `gh` / `lazygit` / `tree-sitter` / `pi-coding-agent` 按需装。Scoop 的 shim 目录
 `%USERPROFILE%\scoop\shims` 已在 `PATH` 里，`fastfetch`、`clink` 等可直接调用。
@@ -170,20 +171,47 @@ C:\Users\Neo\Projects
 
 | 操作    | 功能                       |
 | ------- | -------------------------- |
+| `?`      | 打印操作速查表（`? rg` 过滤） |
 | `Ctrl+T` | `fd` + `fzf` 搜索文件      |
 | `Ctrl+R` | `fzf` 搜索命令历史         |
 | `Alt+C`  | `fd` + `fzf` 选择目录      |
 | `z foo`  | zoxide 智能跳转            |
 | `zi`     | zoxide + fzf 交互式选择    |
-| `ff`     | 文件 fzf 选择 + `rg` 预览  |
-| `v FILE` | `rg` 语法高亮查看文件      |
 | `ls`     | `fd --max-depth 1 --color=always` |
 | `cat`    | `type`                     |
+
+除 `?` / `ls` / `cat` 外不再包 alias：选文件、搜内容、选目录都按 `?` 里的显式命令写。
+
+## 操作流：不做 TUI，只做管道
+
+所有入口都是「生成列表 → fzf → 一个动作」，跑完立刻回到提示符：没有常驻进程、
+没有独立界面，要换目录就再跑一条。完整清单在 `clink/cheatsheet.md`，终端里输入
+`?` 就能看到（`? rg` 只看 rg 相关的行）。
+
+```cmd
+fd -t f | fzf --preview "preview.cmd {}" --bind "enter:execute(nvim {})+abort"
+rg -n --column PAT . | fzf --ansi --delimiter=: --nth=4.. --preview "preview.cmd {1} {2}" --bind "enter:execute(nvim +{2} {1})+abort"
+for /f "delims=" %i in ('fd -t d | fzf --preview "preview.cmd {}"') do @cd /d "%i"
+```
+
+`clink\bin` 已在 `PATH` 里，所以 `preview.cmd` 可以直接写名字。预览由它分派：
+目录 → `fd` 一列；图片 → `chafa`（半块字符，Windows Terminal 直接显示）；
+压缩包 → `7z l`；其余 → `bat`（grep 结果会高亮命中行并带前后 12 行）。
+`Ctrl+T` / `Alt+C` 也已通过 `FZF_*_OPTS` 接好同一套预览。
+
+`cd` 那条是唯一的技巧：fzf 只把结果写到标准输出，界面画在控制台上，所以
+`for /f` 能接住路径、界面照常渲染——不需要 Clink Lua，也不需要临时文件。
+
+文件操作不重造：用 `Ctrl+T` 把路径插进命令行，`ren` / `del` / `move` / `mkdir`
+就是原生命令；要回收站、批量确认之类再单独装工具。
 
 ## 日常维护
 
 - 改终端行为 → `clink/start.cmd`；改 prompt → `clink/scripts/prompt.lua`；
   改欢迎信息 → `fastfetch/config.jsonc`。
+- 新增操作流 → 直接写管道；要复用的才进 `clink/aliases.txt`（目前只有 ls / cat / ?）。
+  预览的新分支 → `clink/bin/preview.cmd`。
+- 改速查表 → `clink/cheatsheet.md`（`?` 直接读它，不用改脚本）。
 - `clink/scripts/fzf.lua`、`zoxide.lua` 来自上游（clink-fzf / clink-zoxide），
   升级时重新下载覆盖即可，本地不做改动。
 - 新增一个受管配置目录：放进仓库 → 在 `scripts/link.cmd` 的 `call :link` 列表里加一行 →

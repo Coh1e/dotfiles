@@ -1,4 +1,3 @@
 ls=fd --max-depth 1 --color=always $*
 cat=type $*
-v=if "$*"=="" (echo usage: v FILE...) else (rg --pretty --no-messages \A $*)
-ff=fd --type f --hidden --exclude .git --exclude node_modules | fzf --preview "rg --pretty --no-messages \A {}"
+?=%XDG_CONFIG_HOME%\clink\bin\cheatsheet.cmd $*
