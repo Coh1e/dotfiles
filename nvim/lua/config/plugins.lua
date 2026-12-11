@@ -13,7 +13,6 @@ M.specs = {
   { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
   { src = "https://github.com/nvim-treesitter/nvim-treesitter-context" },
   { src = "https://github.com/ibhagwan/fzf-lua" },
-  { src = "https://github.com/ellisonleao/gruvbox.nvim" },
 }
 
 -- 看代码常用到的语言，按需删减
@@ -63,11 +62,11 @@ function M.setup()
     vim.pack.add(ready, { confirm = false })
   end
 
-  if M.has("gruvbox.nvim") then
-    pcall(vim.cmd.colorscheme, "gruvbox")
-  else
-    pcall(vim.cmd.colorscheme, "habamax") -- nvim 自带，够用
-  end
+  -- 配色跟着终端走：不设 colorscheme，语法高亮就是 nvim 内置默认（中性灰 + 少量
+  -- 绿/青强调色，不跟任何配色方案打架）；这里只把画布交还给终端的 fg/bg，
+  -- 免得 nvim 自己的底色和终端底色差一点点。想换再看 :colorscheme。
+  vim.api.nvim_set_hl(0, "Normal", { fg = "NONE", bg = "NONE" })
+  vim.api.nvim_set_hl(0, "NormalNC", { link = "Normal" })
 
   -- fzf-lua 推迟到第一次调用时才 require（省 ~18ms 启动），见 M.fzf()
 end

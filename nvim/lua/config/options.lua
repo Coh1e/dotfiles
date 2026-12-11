@@ -18,7 +18,7 @@ opt.cursorlineopt = "number,line"
 opt.signcolumn = "no" -- 没有 git sign / lint 标记，不需要这一列
 opt.foldcolumn = "0"
 opt.fillchars = { eob = " ", fold = " ", foldopen = "", foldsep = " ", foldclose = "" }
-opt.termguicolors = true
+opt.termguicolors = true -- 只用 nvim 内置默认高亮，不装配色插件；画布跟终端（见 plugins.lua）
 opt.scrolloff = 8 -- 光标上下永远留 8 行视野
 opt.sidescrolloff = 8
 opt.smoothscroll = true -- 支持时滚动更顺；不支持会被静默忽略

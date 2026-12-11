@@ -190,7 +190,7 @@ C:\Users\Neo\Projects
 除 `ls` / `cat` 外不再包 alias（就两行 `doskey`，写在 `clink/start.cmd` 里）：
 选文件、搜内容、选目录都写下表的显式管道命令。
 
-## 操作流：不做 TUI，只做管道
+## 终端下日常操作流：不用 TUI，用管道和命令组合
 
 所有日常操作的入口都是「生成列表 → fzf → 一个动作」，跑完立刻回到提示符：没有常驻进程、
 没有独立界面，要换目录就再跑一条。下面几条是常用管道，需要时直接抄。
@@ -221,6 +221,8 @@ for /f "delims=" %i in ('fd -t d | fzf --preview "preview.cmd {}"') do @cd /d "%
   能写成管道的就别包 alias。预览的新分支 → `local/bin/preview.cmd`。
 - 往 `start.cmd` / `link.cmd` / `preview.cmd` 里加东西时**只能用 ASCII 写注释**
   （原因见开头那条），中文留在本 README。
+- 配色不管：不装 colorscheme，nvim 用内置默认高亮、画布用终端的 fg/bg（`nvim/lua/config/plugins.lua`），
+  `bat` 用 `--theme=ansi`，整个终端始终是同一套 16 色。
 - `clink/scripts/fzf.lua`、`zoxide.lua` 来自上游（clink-fzf / clink-zoxide），
   升级时重新下载覆盖即可，本地不做改动。
 - 新增一个受管配置目录：放进仓库 → 在 `scripts/link.cmd` 的 `call :link` 列表里加一行 →
