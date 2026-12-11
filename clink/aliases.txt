@@ -1,3 +1,0 @@
-ls=fd --max-depth 1 --color=always $*
-cat=type $*
-?=%XDG_CONFIG_HOME%\clink\bin\cheatsheet.cmd $*

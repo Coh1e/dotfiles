@@ -16,6 +16,9 @@ call :link "%DOTFILES%\clink"     "%XDG_CONFIG_HOME%\clink"
 call :link "%DOTFILES%\fastfetch" "%XDG_CONFIG_HOME%\fastfetch"
 call :link "%DOTFILES%\nvim"      "%XDG_CONFIG_HOME%\nvim"
 call :link "%DOTFILES%\emacs.d"   "%USERPROFILE%\.emacs.d"
+rem helper scripts on PATH (preview.cmd); %USERPROFILE%\.local\bin is already
+rem in PATH on a stock Windows user profile, so start.cmd does not touch PATH.
+call :link "%DOTFILES%\local\bin" "%USERPROFILE%\.local\bin"
 
 echo.
 echo Done.
@@ -38,7 +41,21 @@ set "ATTR="
 for %%A in ("%DST%") do set "ATTR=%%~aA"
 if not "!ATTR:l=!"=="!ATTR!" (
     echo [ok]   %DST%  is already a junction.
+    exit /b 0
+)
+rem Not a junction.  An empty plain directory is safe to replace (this is how
+rem a fresh %USERPROFILE%\.local\bin gets taken over by the repo).
+set "EMPTY=1"
+for /f "delims=" %%F in ('dir /b /a "%DST%" 2^>nul') do set "EMPTY="
+if not defined EMPTY (
+    echo [skip] %DST%  exists, is not a junction, and is not empty - inspect it manually.
+    exit /b 0
+)
+rd "%DST%" 2>nul
+mklink /J "%DST%" "%SRC%" >nul
+if errorlevel 1 (
+    echo [fail] %DST%  - replacing the empty directory failed.
 ) else (
-    echo [skip] %DST%  exists and is not a junction - inspect it manually.
+    echo [new]  %DST%  -^> %SRC%  (replaced empty dir^)
 )
 exit /b 0

@@ -5,24 +5,26 @@
 
 - 建目录联接（junction）而不是各机各改，配置只存在仓库里一份；
 - `clink/start.cmd` 额外加了 `chcp 65001`（fd/fzf/rg 输出 UTF-8，避免预览乱码）
-  和 `doskey` 别名（`clink/aliases.txt`）。
+  和 `doskey` 别名（`ls` / `cat`，就写在 `start.cmd` 里）；
+- **`.cmd` 必须是纯 ASCII**：`cmd.exe` 用「当时」的控制台代码页解码批处理，
+  `chcp 65001` 之后再出现非 ASCII 字节（比如中文注释）会让解析器记错行位置，
+  于是它从行中间开始当命令执行，报 `'?xxx' is not recognized ...`。中文说明一律写在
+  本 README 里。
 
 ## 目录结构
 
 ```
 dotfiles/
 ├── clink/                 →  %XDG_CONFIG_HOME%\clink
-│   ├── start.cmd          │  环境变量 + fastfetch + clink inject（唯一入口）
+│   ├── start.cmd          │  环境变量 + doskey + fastfetch + clink inject（唯一入口）
 │   ├── clink_settings     │  clink set 的结果（prompt.spacing / zoxide.hook …）
-│   ├── aliases.txt        │  doskey 宏：ls / cat / ?（其余一律用显式命令）
-│   ├── cheatsheet.md      │  操作速查表（`?` 打印，唯一维护处）
-│   ├── bin/
-│   │   ├── preview.cmd    │  fzf 预览分派：目录 / 图片 / 压缩包 / 文本
-│   │   └── cheatsheet.cmd │  `? [关键词]`：打印或过滤速查表
 │   └── scripts/
 │       ├── fzf.lua        │  clink-fzf 上游脚本
 │       ├── zoxide.lua     │  clink-zoxide 上游脚本
 │       └── prompt.lua     │  极简 prompt：灰色路径 + 绿色 ❯
+├── local/
+│   └── bin/               →  %USERPROFILE%\.local\bin（已在 PATH 里）
+│       └── preview.cmd    │  fzf 预览分派：目录 / 图片 / 压缩包 / 文本
 ├── fastfetch/
 │   └── config.jsonc       →  %XDG_CONFIG_HOME%\fastfetch
 ├── nvim/                  →  %XDG_CONFIG_HOME%\nvim
@@ -47,6 +49,7 @@ dotfiles/
 | fastfetch | `fastfetch/` | `%XDG_CONFIG_HOME%\fastfetch` |
 | Neovim    | `nvim/`      | `%XDG_CONFIG_HOME%\nvim`      |
 | Emacs     | `emacs.d/`   | `%USERPROFILE%\.emacs.d`      |
+| 辅助脚本  | `local/bin/` | `%USERPROFILE%\.local\bin`    |
 
 用 junction（`mklink /J`）而不是符号链接，是因为它**不需要管理员权限**、可以跨盘、
 对 Git 和绝大多数程序透明。
@@ -118,7 +121,12 @@ D:\Projects\dotfiles\scripts\link.cmd
 mklink /J "%XDG_CONFIG_HOME%\clink"     "D:\Projects\dotfiles\clink"
 mklink /J "%XDG_CONFIG_HOME%\fastfetch" "D:\Projects\dotfiles\fastfetch"
 mklink /J "%XDG_CONFIG_HOME%\nvim"      "D:\Projects\dotfiles\nvim"
+mklink /J "%USERPROFILE%\.local\bin"   "D:\Projects\dotfiles\local\bin"
 ```
+
+`%USERPROFILE%\.local\bin` 本来就在 PATH 里（Windows 用户环境自带），所以仓库接管它
+之后，`preview.cmd` 这类辅助脚本可以直接写名字调用，`start.cmd` 完全不用碰 `PATH`。
+空目录会被自动替换成联接；目录里已经有东西则打印 `[skip]` 不动它。
 
 ### 6. Windows Terminal 加一个配置档
 
@@ -171,7 +179,6 @@ C:\Users\Neo\Projects
 
 | 操作    | 功能                       |
 | ------- | -------------------------- |
-| `?`      | 打印操作速查表（`? rg` 过滤） |
 | `Ctrl+T` | `fd` + `fzf` 搜索文件      |
 | `Ctrl+R` | `fzf` 搜索命令历史         |
 | `Alt+C`  | `fd` + `fzf` 选择目录      |
@@ -180,13 +187,13 @@ C:\Users\Neo\Projects
 | `ls`     | `fd --max-depth 1 --color=always` |
 | `cat`    | `type`                     |
 
-除 `?` / `ls` / `cat` 外不再包 alias：选文件、搜内容、选目录都按 `?` 里的显式命令写。
+除 `ls` / `cat` 外不再包 alias（就两行 `doskey`，写在 `clink/start.cmd` 里）：
+选文件、搜内容、选目录都写下表的显式管道命令。
 
 ## 操作流：不做 TUI，只做管道
 
-所有入口都是「生成列表 → fzf → 一个动作」，跑完立刻回到提示符：没有常驻进程、
-没有独立界面，要换目录就再跑一条。完整清单在 `clink/cheatsheet.md`，终端里输入
-`?` 就能看到（`? rg` 只看 rg 相关的行）。
+所有日常操作的入口都是「生成列表 → fzf → 一个动作」，跑完立刻回到提示符：没有常驻进程、
+没有独立界面，要换目录就再跑一条。下面几条是常用管道，需要时直接抄。
 
 ```cmd
 fd -t f | fzf --preview "preview.cmd {}" --bind "enter:execute(nvim {})+abort"
@@ -194,7 +201,8 @@ rg -n --column PAT . | fzf --ansi --delimiter=: --nth=4.. --preview "preview.cmd
 for /f "delims=" %i in ('fd -t d | fzf --preview "preview.cmd {}"') do @cd /d "%i"
 ```
 
-`clink\bin` 已在 `PATH` 里，所以 `preview.cmd` 可以直接写名字。预览由它分派：
+`preview.cmd` 在 `~/.local/bin`（= 仓库 `local/bin`）里，已经在 `PATH` 上，所以直接写名字。
+预览由它分派：
 目录 → `fd` 一列；图片 → `chafa`（半块字符，Windows Terminal 直接显示）；
 压缩包 → `7z l`；其余 → `bat`（grep 结果会高亮命中行并带前后 12 行）。
 `Ctrl+T` / `Alt+C` 也已通过 `FZF_*_OPTS` 接好同一套预览。
@@ -209,9 +217,10 @@ for /f "delims=" %i in ('fd -t d | fzf --preview "preview.cmd {}"') do @cd /d "%
 
 - 改终端行为 → `clink/start.cmd`；改 prompt → `clink/scripts/prompt.lua`；
   改欢迎信息 → `fastfetch/config.jsonc`。
-- 新增操作流 → 直接写管道；要复用的才进 `clink/aliases.txt`（目前只有 ls / cat / ?）。
-  预览的新分支 → `clink/bin/preview.cmd`。
-- 改速查表 → `clink/cheatsheet.md`（`?` 直接读它，不用改脚本）。
+- 新增 alias → `clink/start.cmd` 里加一行 `doskey`（目前只有 `ls` / `cat`）；
+  能写成管道的就别包 alias。预览的新分支 → `local/bin/preview.cmd`。
+- 往 `start.cmd` / `link.cmd` / `preview.cmd` 里加东西时**只能用 ASCII 写注释**
+  （原因见开头那条），中文留在本 README。
 - `clink/scripts/fzf.lua`、`zoxide.lua` 来自上游（clink-fzf / clink-zoxide），
   升级时重新下载覆盖即可，本地不做改动。
 - 新增一个受管配置目录：放进仓库 → 在 `scripts/link.cmd` 的 `call :link` 列表里加一行 →
