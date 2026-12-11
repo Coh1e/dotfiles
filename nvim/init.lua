@@ -7,3 +7,4 @@ require("config.options")
 require("config.plugins").setup() -- 插件没装时静默降级到原生能力
 require("config.keys")
 require("config.treesitter").setup()
+require("config.ime") -- 按模式切输入法布局（Windows）
