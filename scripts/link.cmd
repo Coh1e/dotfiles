@@ -15,7 +15,6 @@ if not defined XDG_CONFIG_HOME set "XDG_CONFIG_HOME=%USERPROFILE%\.config"
 call :link "%DOTFILES%\clink"     "%XDG_CONFIG_HOME%\clink"
 call :link "%DOTFILES%\fastfetch" "%XDG_CONFIG_HOME%\fastfetch"
 call :link "%DOTFILES%\nvim"      "%XDG_CONFIG_HOME%\nvim"
-call :link "%DOTFILES%\emacs.d"   "%USERPROFILE%\.emacs.d"
 rem helper scripts on PATH (preview.cmd); %USERPROFILE%\.local\bin is already
 rem in PATH on a stock Windows user profile, so start.cmd does not touch PATH.
 call :link "%DOTFILES%\local\bin" "%USERPROFILE%\.local\bin"
