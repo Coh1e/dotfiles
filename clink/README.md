@@ -11,7 +11,7 @@ cmd.exe /d /k "%USERPROFILE%\.config\clink\start.cmd"
 ```
 
 `start.cmd` 是唯一入口，按顺序做四件事：设环境变量 → `doskey` 别名 →
-`fastfetch` 欢迎信息 → `clink inject` 加载 `scripts/` 下的 Lua。改了它要重开终端。
+`fastfetch` 欢迎信息 → `clink inject` 加载 `scripts/` 下的 Lua。AI 按[清单](../AGENTS.md#受管文件清单)部署改动后，重开终端生效。
 
 `start.cmd` 里**只能写英文注释**（原因见根 `AGENTS.md`）。
 
@@ -32,8 +32,7 @@ cmd.exe /d /k "%USERPROFILE%\.config\clink\start.cmd"
 
 ## clink_settings
 
-`clink set` 的结果会被写回 `%XDG_CONFIG_HOME%\clink\clink_settings`，也就是仓库里的这个
-文件 —— 所以调设置会直接出现在 `git diff` 里，想保留就提交。当前值：
+`clink set` 的结果会被写回 `%XDG_CONFIG_HOME%\clink\clink_settings`。需要保留的更改可让 AI 合入仓库，下一次部署会备份并覆盖本机差异。当前值：
 
 ```cmd
 clink set prompt.spacing compact        :: 提示符上方不留空行

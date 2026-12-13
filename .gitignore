@@ -1,22 +1,3 @@
 Thumbs.db
 desktop.ini
 .DS_Store
-*.bak
-*.orig
-*.log
-
-# Only portable agent instructions and self-contained skills.
-/agents/*
-!/agents/README.md
-!/agents/AGENTS.md
-!/agents/skills/
-/agents/skills/*
-!/agents/skills/*/
-/agents/skills/*/*
-!/agents/skills/*/SKILL.md
-
-# Only portable VS Code settings belong in Git.
-/vscode/User/*
-!/vscode/User/settings.json
-!/vscode/User/keybindings.json
-/local/bin/im-select.exe

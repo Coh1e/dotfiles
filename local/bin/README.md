@@ -1,13 +1,13 @@
 # local/bin
 
 按 [根操作指南](../../AGENTS.md#新机准备) 确认 `%USERPROFILE%\.local\bin` 已加入 PATH，
-用 `where.exe preview.cmd` 核对实际命中的入口。`start.cmd` 不改 PATH。
+由 AI 按[清单](../../AGENTS.md#受管文件清单)复制 `preview.cmd`，用 `where.exe preview.cmd` 核对实际命中的入口。`start.cmd` 不改 PATH。
 
 ## im-select.exe
 
 Windows 中文输入法的中英文模式开关。运行 `im-select` 查询，`im-select en` 或
 `im-select zh` 指定状态。程序作用于前台窗口，VSCodeVim 调用时附加 `--code`。
-只提交[源码与编译说明](../src/im-select/README.md)，本目录的 exe 由新机现场生成。
+只提交[源码与编译说明](../src/im-select/README.md)，exe 在本机 `%USERPROFILE%\.local\bin` 生成。
 
 ## preview.cmd
 

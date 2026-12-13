@@ -86,22 +86,19 @@ VS Code 缺少单独调整状态栏字号和高度的原生设置。用 `window.
 
 ## 迁移与回退
 
-适用于 Windows 稳定版默认配置。按 [根操作指南](../AGENTS.md#按差异执行) 检查 Code 和 CodeState。
-迁移前完全退出 VS Code。下文的 User 和 User.local 都在 `%APPDATA%\Code` 下。
+AI 按[清单](../AGENTS.md#受管文件清单)部署 Code 组，只管理 `settings.json` 和 `keybindings.json`。
+历史、配置档、任务、代码片段和扩展状态由本机维护。新机无需创建 User.local。
+核对速查表 URI 和输入法命令。运行 `code --list-extensions` 确认 vscodevim.vim 已安装。
 
-1. 若 User 是非空普通目录，先对照 settings 和 keybindings 合并需要保留的偏好。
-   确认 User.local 不存在才在 CMD 执行 `ren "%APPDATA%\Code\User" User.local`。
-   两个普通目录同时有数据时先比对，保留两边，禁止覆盖或嵌套移动。
-2. 新机或迁移后，按清单先建六个状态目录的反向联接，再接入 User。
-   User.local 保存历史、同步、代码片段、其他配置档和两个 Storage 目录，也是迁移时原设置的保留位置。
-   如需旧 tasks.json 等本机文件，只复制缺项，勿覆盖已有文件。清理或搬家前备份这些 Git 忽略的文件。
-3. 核对速查表 URI 和输入法工具路径。用 `code --list-extensions` 检查，缺少 Vim 才运行
-   `code --install-extension vscodevim.vim`。中文环境按[输入法切换](#输入法切换)检查工具和命令。
+旧部署迁移前完全退出 VS Code，按[根操作指南](../AGENTS.md#旧联接迁移)备份。
+下文 User 和 User.local 都位于 `%APPDATA%\Code`。
 
-回退时退出 VS Code，保存新增的本机文件。先确认 User.local 是迁移时的原目录。
-按清单核对并解除 User 联接，再逐个核对并解除本次创建的六条反向联接，保留所有实际目录。
-确认 User 已空缺后在 CMD 执行 `ren "%APPDATA%\Code\User.local" User`。
-重开确认原设置和历史可用。若新机没有原配置，不要把状态目录当作旧配置恢复。
+1. 核实 User 指向仓库 vscode\User。其下 globalStorage、History、snippets、sync、
+   workspaceStorage、profiles 应分别指向 User.local 下同名普通目录。分别备份两套文件。
+2. 仅解除 User 联接和六条反向联接。确认入口空缺后把 User.local 改名为 User。
+   补齐旧入口中的本机独有文件，同名异内容的非受管文件保留两份并暂停核对。
+3. 部署 Code 组，复查已有状态文件、扩展、历史和快捷键。日常恢复见[备份说明](../AGENTS.md#按差异执行)。
+   迁移中断需回退时先保存新数据，恢复原 User.local 和六条引用，最后恢复旧 User 入口。
 
 ## 取舍参考
 

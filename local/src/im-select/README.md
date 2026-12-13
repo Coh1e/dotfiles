@@ -6,29 +6,14 @@
 
 ## 从仓库根目录构建
 
-用 `Get-Command gcc.exe` 检查 MinGW GCC。已有编译器直接用；若已安装但 PATH 未刷新，
-先修复路径。缺少编译器时用 `scoop install mingw-winlibs`。确认
-`%USERPROFILE%\.local\bin` 已联接到仓库的 `local\bin`。在普通用户 PowerShell 7 执行：
+AI 按[根准则](../../../AGENTS.md#按差异执行)核实本机 `%USERPROFILE%\.local\bin` 为普通目录，检查父路径及目标文件无重定向。缺失时创建目录，产物只放在本机。
 
-```powershell
-$src = Get-Item -LiteralPath local/src/im-select/im-select.c
-$exe = 'local/bin/im-select.exe'
-$build = !(Test-Path -LiteralPath $exe -PathType Leaf) -or
-    $src.LastWriteTimeUtc -gt (Get-Item -LiteralPath $exe).LastWriteTimeUtc
-if (!$build) {
-    & $exe --help
-    $build = !$? -or $LASTEXITCODE -ne 0
-}
-if ($build) {
-    gcc.exe -std=c11 -Os -Wall -Wextra -s $src.FullName -o $exe -limm32 -luser32
-    if ($LASTEXITCODE) { throw 'im-select build failed' }
-}
-where.exe im-select.exe
-if ($LASTEXITCODE) { throw 'Check the local/bin junction and PATH' }
-```
+1. 用 `Get-Command gcc.exe` 查找 MinGW GCC。先排除 PATH 问题，缺少编译器时由 AI 按装机范围安装 `mingw-winlibs`。
+2. 仅在程序缺失、源码较新或 `im-select.exe --help` 失败时编译。输入为 `local/src/im-select/im-select.c`，编译选项为 `-std=c11 -Os -Wall -Wextra -s`，链接 `-limm32 -luser32`。用 `-o` 指定本机目录中的临时输出。
+3. 检查编译退出码和临时程序的 `--help`，验证通过后按根准则备份并替换本机 `im-select.exe`。运行 `where.exe im-select.exe` 核对 PATH。
 
 首项应为当前用户的 `.local\bin\im-select.exe`。切换编译器或回退源码时可手动重编。
-只提交源码，生成的 exe 由 Git 忽略。[VS Code 接入和验收](../../../vscode/README.md#输入法切换)。
+只提交源码，生成的 exe 留在仓库外。[VS Code 接入和验收](../../../vscode/README.md#输入法切换)。
 
 ## 接口
 

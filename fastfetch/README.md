@@ -1,6 +1,6 @@
 # fastfetch
 
-启动欢迎信息。由 `clink/start.cmd` 在 `clink inject` 之前调用：
+AI 按[清单](../AGENTS.md#受管文件清单)部署欢迎信息配置。由 `clink/start.cmd` 在 `clink inject` 之前调用：
 
 ```cmd
 fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"
