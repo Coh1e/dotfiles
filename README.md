@@ -1,7 +1,7 @@
 # dotfiles
 
 个人配置仓库。主力环境是 **Windows + CMD + Clink**。终端工具优先用 XDG
-（`%XDG_CONFIG_HOME%` = `%USERPROFILE%\.config`），
+（`%XDG_CONFIG_HOME%` = `%USERPROFILE%\.config`），Agent 配置放在 `%USERPROFILE%\.agents`，
 VS Code 使用 Windows 默认用户目录。
 
 ## 让 AI 处理
@@ -33,6 +33,7 @@ VS Code 的历史、同步等状态通过反向联接留在本机。迁移前先
 
 | 文件                 | 内容                                          |
 | -------------------- | --------------------------------------------- |
+| [agents/README.md](agents/README.md) | 全局约定、技能入口、迁移与回退 |
 | `clink/README.md`    | `start.cmd` 设了哪些变量、快捷键、fzf 常用管道 |
 | [local/bin](local/bin/README.md) | PATH 工具入口与文件预览 |
 | [im-select](local/src/im-select/README.md) | 微软五笔中英文切换、MinGW 编译、状态诊断 |
