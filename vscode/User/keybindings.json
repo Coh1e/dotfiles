@@ -1,0 +1,47 @@
+[
+  { "key": "alt+b", "command": "workbench.action.toggleSidebarVisibility" },
+  {
+    "key": "alt+/",
+    "command": "runCommands",
+    "args": {
+      "commands": [
+        "workbench.action.keepEditor",
+        { "command": "vscode.open", "args": "file:///D:/Projects/Workspace/dotfiles/vscode/CHEATSHEET.md" }
+      ]
+    }
+  },
+  { "key": "alt+;", "command": "toggleVim", "when": "editorTextFocus" },
+  { "key": "alt+p", "command": "workbench.action.quickOpen", "when": "editorTextFocus" },
+  { "key": "alt+o", "command": "workbench.action.files.openFile", "when": "editorTextFocus" },
+  { "key": "alt+n", "command": "workbench.action.files.newUntitledFile", "when": "editorTextFocus" },
+  { "key": "alt+r", "command": "workbench.action.openRecent", "when": "editorTextFocus" },
+  { "key": "alt+q", "command": "workbench.action.quickOpenView", "when": "editorTextFocus" },
+  { "key": "alt+t", "command": "workbench.action.showAllSymbols", "when": "editorTextFocus" },
+  { "key": "alt+g", "command": "workbench.action.gotoLine", "when": "editorTextFocus" },
+  { "key": "alt+f", "command": "actions.find", "when": "editorTextFocus" },
+  { "key": "alt+h", "command": "editor.action.startFindReplaceAction", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "alt+i", "command": "editor.action.triggerSuggest", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "alt+a", "command": "editor.action.selectAll", "when": "editorTextFocus" },
+  { "key": "alt+l", "command": "expandLineSelection", "when": "editorTextFocus" },
+  { "key": "alt+d", "command": "editor.action.addSelectionToNextFindMatch", "when": "editorTextFocus" },
+  { "key": "alt+u", "command": "cursorUndo", "when": "editorTextFocus" },
+  { "key": "alt+m", "command": "editor.action.toggleTabFocusMode", "when": "editorTextFocus" },
+  { "key": "alt+[", "command": "workbench.action.previousEditor", "when": "editorTextFocus && !inlineSuggestionVisible" },
+  { "key": "alt+]", "command": "workbench.action.nextEditor", "when": "editorTextFocus && !inlineSuggestionVisible" },
+  { "key": "ctrl+`", "command": "-workbench.action.terminal.toggleTerminal" },
+  { "key": "ctrl+shift+`", "command": "-workbench.action.terminal.new" },
+  { "key": "ctrl+shift+alt+`", "command": "-workbench.action.terminal.newInNewWindow" },
+  { "key": "ctrl+shift+5", "command": "-workbench.action.terminal.split" },
+  { "key": "ctrl+shift+5", "command": "-workbench.action.terminal.splitActiveTab" },
+  { "key": "ctrl+shift+c", "command": "-workbench.action.terminal.openNativeConsole" },
+  { "key": "ctrl+j", "command": "-workbench.action.togglePanel" },
+  { "key": "ctrl+shift+m", "command": "-workbench.actions.view.problems" },
+  { "key": "ctrl+shift+u", "command": "-workbench.action.output.toggleOutput" },
+  { "key": "ctrl+shift+y", "command": "-workbench.debug.action.toggleRepl" },
+  { "key": "ctrl+shift+b", "command": "-workbench.action.tasks.build" },
+  { "key": "f5", "command": "-workbench.action.debug.start" },
+  { "key": "f5", "command": "-workbench.action.debug.continue" },
+  { "key": "ctrl+f5", "command": "-workbench.action.debug.run" },
+  { "key": "ctrl+`", "command": "openInTerminal", "when": "editorTextFocus && resourceScheme == file && !remoteName" },
+  { "key": "ctrl+shift+c", "command": "openInTerminal", "when": "editorTextFocus && resourceScheme == file && !remoteName" }
+]

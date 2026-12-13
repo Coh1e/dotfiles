@@ -26,7 +26,7 @@ cmd.exe /d /k "%USERPROFILE%\.config\clink\start.cmd"
 | `FZF_DEFAULT_OPTS`      | 见文件                                     | 统一外观：70% 高、圆角、右侧 55% 预览、`Ctrl+/` 切预览 |
 | `FZF_DEFAULT_COMMAND`   | `fd --type f --hidden --exclude .git ...` | 不用 shell 展开，跨盘也快 |
 | `FZF_CTRL_T_OPTS` / `FZF_ALT_C_OPTS` | `--preview "preview.cmd {}"` | 让默认键位用同一套预览 |
-| `BAT_THEME`             | `ansi`                                    | 用终端的 16 色，和 nvim 观感一致 |
+| `BAT_THEME`             | `ansi`                                    | 用终端的 16 色 |
 
 `chcp 65001` 在文件开头：`fd` / `fzf` / `rg` 输出 UTF-8，不切换的话预览会乱码。
 
@@ -86,8 +86,8 @@ alias，免得记「这个简化后的命令到底对应什么参数」。
 所有日常操作都是「生成列表 → fzf → 一个动作」，跑完立刻回到提示符。
 
 ```cmd
-fd -t f | fzf --preview "preview.cmd {}" --bind "enter:execute(nvim {})+abort"
-rg -n --column PAT . | fzf --ansi --delimiter=: --nth=4.. --preview "preview.cmd {1} {2}" --bind "enter:execute(nvim +{2} {1})+abort"
+fd -t f | fzf --preview "preview.cmd {}" --bind "enter:execute(code -r {})+abort"
+rg -n --column PAT . | fzf --ansi --delimiter=: --nth=4.. --preview "preview.cmd {1} {2}" --bind "enter:execute(code -r -g {1}:{2})+abort"
 for /f "delims=" %i in ('fd -t d | fzf --preview "preview.cmd {}"') do @cd /d "%i"
 ```
 

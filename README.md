@@ -1,132 +1,54 @@
 # dotfiles
 
-个人配置仓库。主力环境是 **Windows + 纯 CMD + Clink**，配置全部遵循 XDG 目录规范
-（`%XDG_CONFIG_HOME%` = `%USERPROFILE%\.config`），不依赖 PowerShell / WSL。
+个人配置仓库。主力环境是 **Windows + CMD + Clink**。终端工具优先用 XDG
+（`%XDG_CONFIG_HOME%` = `%USERPROFILE%\.config`），
+VS Code 使用 Windows 默认用户目录。
 
-本文件只讲**跨工具**的东西：目录布局、junction 机制、新机装机流程。
-单个软件的细节在各自的 README 里（见下方索引），改动约定在 `AGENTS.md`。
+## 让 AI 处理
 
-## 目录结构
+在本仓库开启会话，让 AI 按 [AGENTS.md](AGENTS.md) 操作。例如：
 
-```
-dotfiles/
-├── clink/           →  %XDG_CONFIG_HOME%\clink      终端环境、prompt、fzf 集成
-├── local/bin/       →  %USERPROFILE%\.local\bin     PATH 上的辅助脚本（preview.cmd）
-├── fastfetch/       →  %XDG_CONFIG_HOME%\fastfetch  启动欢迎信息
-├── nvim/            →  %XDG_CONFIG_HOME%\nvim       只读代码用的 Neovim
-├── scripts/                                          link.cmd：重建全部 junction
-├── README.md
-└── AGENTS.md
-```
+- “只检查环境，告诉我哪些配置没生效。”
+- “把这台新机配好，保留已有数据，把 CMD + Clink 设为默认，做完再检查一遍。”
+- “仓库搬家了，修复联接和 VS Code 绝对路径，其他设置不动。”
 
-运行时数据不进仓库，留在各自的 XDG 目录：`%XDG_DATA_HOME%\zoxide`（目录打分库）、
-`%XDG_STATE_HOME%\clink`（Clink profile / 历史）、`%XDG_CACHE_HOME%`、
-`%XDG_DATA_HOME%\nvim-data`（插件与 parser）。
+[联接清单与只读检查](AGENTS.md#联接清单与只读检查) 记录全部路径。
+应用通过目录联接直接读写仓库，配置从仓库里改。联接可以跨本机磁盘。
+VS Code 的历史、同步等状态通过反向联接留在本机。迁移前先保留旧配置。
+完成时应有实际验收结果，第二次检查应无待写入项。
+
+## 为什么这样配
+
+日常工作以阅读和审查外部 AI 生成的代码为主，偶尔手改。按任务选工具，避免在每个
+编辑器里重复搭建一套开发环境。
+
+- **找代码**。在 CMD 里用 Clink、zoxide 和 fzf 找项目、文件或历史命令，先预览再打开。
+- **快速读**。在 VS Code 用 Vim 移动、选区和搜索读源码。终端、构建和调试留给外部 Windows Terminal。
+- **审查改动**。在 VS Code 里从 Git Diff 进入代码，追踪定义和引用，再回到修改处。
+  保留行号方便和外部 AI 对齐位置，关掉保存时格式化，避免引入额外差异。
+- **按需加回**。先用原生快捷键调出临时界面。同一个操作反复打断阅读时，再加一个控件、
+  快捷键或语言工具。可复用的偏好进 Git，机器状态和历史留在本机。
 
 ## 文档索引
 
 | 文件                 | 内容                                          |
 | -------------------- | --------------------------------------------- |
 | `clink/README.md`    | `start.cmd` 设了哪些变量、快捷键、fzf 常用管道 |
-| `local/bin/README.md`| `preview.cmd` 的预览分派规则                   |
-| `nvim/README.md`     | 插件安装 / 更新、键位、输入法切换              |
+| [local/bin](local/bin/README.md) | PATH 工具入口与文件预览 |
+| [im-select](local/src/im-select/README.md) | 微软五笔中英文切换、MinGW 编译、状态诊断 |
+| [vscode/README.md](vscode/README.md) | 极简界面、审阅路径、快捷键、旧配置迁移与回退 |
 | `fastfetch/README.md`| 欢迎信息显示哪些项                             |
-| `AGENTS.md`          | 改这个仓库前必须知道的约束                     |
+| `AGENTS.md`          | 部署、修复、回退与验收                     |
 
-## 管理方式：junction
+## 新机依赖
 
-`~/.config/<name>` 是指向仓库的目录联接，程序读写的永远是仓库里的文件，改完不需要
-任何同步步骤（`.cmd` / `.lua` 改动重开终端即可生效）。
+- Windows 10/11、PowerShell 7、Git、Windows Terminal 和 [Scoop](https://scoop.sh)。已有检出直接复用。尚未检出时在选定的父目录运行 `git clone https://github.com/Coh1e/dotfiles.git`。
+- 终端用 `clink fzf fd zoxide fastfetch git ripgrep`，文本和图片预览用 `bat chafa`，压缩包预览可加 `7zip`。`gh`、`lazygit`、`pi-coding-agent` 按需安装。
+- 编辑用 Windows 稳定版 VS Code 和 `vscodevim.vim`。中文环境优先微软五笔。用 Scoop 维护的 MinGW GCC 在本机[编译 im-select](local/src/im-select/README.md)，再接入 [VSCodeVim 输入法切换](vscode/README.md#输入法切换)。无需额外的英文键盘或输入法扩展。
 
-| 配置      | 仓库内       | 目标位置                      |
-| --------- | ------------ | ----------------------------- |
-| Clink     | `clink/`     | `%XDG_CONFIG_HOME%\clink`     |
-| fastfetch | `fastfetch/` | `%XDG_CONFIG_HOME%\fastfetch` |
-| Neovim    | `nvim/`      | `%XDG_CONFIG_HOME%\nvim`      |
-| 辅助脚本  | `local/bin/` | `%USERPROFILE%\.local\bin`    |
+## 终端入口
 
-用 junction（`mklink /J`）而不是符号链接，是因为它**不需要管理员权限**、可以跨盘、
-对 Git 和绝大多数程序透明。
-
-```cmd
-rmdir "C:\Users\Neo\.config\clink"          :: 只删联接，仓库内容不受影响
-mklink /J "C:\Users\Neo\.config\clink" "D:\Projects\dotfiles\clink"
-```
-
-## 新机配置
-
-按本仓库现状整理，全部在 CMD 中执行。
-
-### 0. 前提
-
-- Windows 10/11 + Windows Terminal
-- [Scoop](https://scoop.sh)
-- Git（`gh` 可选）
-- 字体 [Maple Mono](https://github.com/subframe7536/maple-font)（可选，终端观感相关）
-
-### 1. 装程序
-
-```cmd
-scoop install clink fzf fd zoxide fastfetch git ripgrep neovim bat chafa
-```
-
-`bat` / `chafa` 只服务于 fzf 预览（文本高亮 / 图片半块字符），`7zip` 可选，
-装了才有压缩包预览。`gh` / `lazygit` / `tree-sitter` / `pi-coding-agent` 按需装
-（`tree-sitter` 是 nvim 编译 parser 的前提，见 `nvim/README.md`）。
-Scoop 的 shim 目录 `%USERPROFILE%\scoop\shims` 已在 `PATH` 里。
-
-### 2. 设 XDG 环境变量
-
-```cmd
-setx HOME "%USERPROFILE%"
-setx XDG_CONFIG_HOME "%USERPROFILE%\.config"
-setx XDG_DATA_HOME   "%USERPROFILE%\.local\share"
-setx XDG_STATE_HOME  "%USERPROFILE%\.local\state"
-setx XDG_CACHE_HOME  "%USERPROFILE%\.cache"
-```
-
-`setx` 写的是注册表 `HKCU\Environment`，**不会影响已经开着的窗口**，关掉所有终端重开。
-（`CLINK_DIR`、`GIT_INSTALL_ROOT` 由 Scoop 自己设置，不用管。）
-
-### 3. 建运行时目录
-
-```cmd
-mkdir "%XDG_CONFIG_HOME%" "%XDG_DATA_HOME%\zoxide" "%XDG_STATE_HOME%\clink" "%XDG_CACHE_HOME%"
-```
-
-### 4. 拉仓库
-
-```cmd
-mkdir "D:\Projects"
-git clone https://github.com/Coh1e/dotfiles.git "D:\Projects\dotfiles"
-```
-
-### 5. 建联接
-
-```cmd
-D:\Projects\dotfiles\scripts\link.cmd
-```
-
-脚本按自己所在位置推算仓库路径，克隆到别的盘也无需修改；重复执行是安全的。
-
-| 输出    | 含义                                                     |
-| ------- | -------------------------------------------------------- |
-| `[new]` | 新建了联接（空目录会被自动替换）                          |
-| `[ok]`  | 已经是联接                                               |
-| `[skip]`| 目标存在、不是联接且非空 —— 自己确认要不要删掉再重跑       |
-| `[fail]`| `mklink` 失败，通常是权限或路径问题                        |
-
-`%USERPROFILE%\.local\bin` 本来就在 PATH 里（Windows 用户环境自带），仓库接管它之后，
-`preview.cmd` 这类辅助脚本可以直接写名字调用，`start.cmd` 完全不用碰 `PATH`。
-
-### 6. Windows Terminal 加一个配置档
-
-`Ctrl+,` → 添加新配置文件 → 复制「命令提示符」，然后：
-
-- 名称：`CMD + Clink`
-- 命令行：`cmd.exe /d /k "%USERPROFILE%\.config\clink\start.cmd"`
-- 起始目录：`%USERPROFILE%`
-- 字体 `Maple Mono`、字号 `11`（`chcp 65001` 由 `start.cmd` 处理，WT 里不用设）
-- 设为默认配置文件
-
-之后所有终端行为都在这个入口里，细节见 `clink/README.md`。
+Windows Terminal 的 `CMD + Clink` 配置档基于“命令提示符”。命令行用
+`cmd.exe /d /k "%XDG_CONFIG_HOME%\clink\start.cmd"`，起始目录为 `%USERPROFILE%`。
+可选 [Maple Mono](https://github.com/subframe7536/maple-font) 11 号。个人习惯将此配置档设为默认。
+更新用户环境变量后，完全退出终端再打开。启动流程见 [Clink](clink/README.md)。

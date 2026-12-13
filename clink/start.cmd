@@ -31,7 +31,7 @@ set "FZF_ALT_C_COMMAND=fd --type d --hidden --exclude .git --exclude node_module
 set "FZF_CTRL_T_OPTS=--preview "preview.cmd {}""
 set "FZF_ALT_C_OPTS=--preview "preview.cmd {}""
 
-rem bat: use the terminal's own 16 colours so it matches nvim; pick a fixed
+rem bat: use the terminal's own 16 colours; pick a fixed
 rem theme instead (bat --list-themes) if you ever want one.
 set "BAT_THEME=ansi"
 

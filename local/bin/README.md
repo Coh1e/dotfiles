@@ -1,7 +1,13 @@
 # local/bin
 
-放在 `%USERPROFILE%\.local\bin` 的辅助脚本。这个目录**本来就在 PATH 上**（Windows 用户
-环境自带），仓库接管它之后，脚本可以直接写名字调用，`start.cmd` 完全不用碰 `PATH`。
+按 [根操作指南](../../AGENTS.md#新机准备) 确认 `%USERPROFILE%\.local\bin` 已加入 PATH，
+用 `where.exe preview.cmd` 核对实际命中的入口。`start.cmd` 不改 PATH。
+
+## im-select.exe
+
+Windows 中文输入法的中英文模式开关。运行 `im-select` 查询，`im-select en` 或
+`im-select zh` 指定状态。程序作用于前台窗口，VSCodeVim 调用时附加 `--code`。
+只提交[源码与编译说明](../src/im-select/README.md)，本目录的 exe 由新机现场生成。
 
 ## preview.cmd
 
