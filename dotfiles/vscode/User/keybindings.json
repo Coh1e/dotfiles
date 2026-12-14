@@ -1,15 +1,5 @@
 [
   { "key": "alt+b", "command": "workbench.action.toggleSidebarVisibility" },
-  {
-    "key": "alt+/",
-    "command": "runCommands",
-    "args": {
-      "commands": [
-        "workbench.action.keepEditor",
-        { "command": "vscode.open", "args": "file:///D:/Projects/Workspace/dotfiles/vscode/CHEATSHEET.md" }
-      ]
-    }
-  },
   { "key": "alt+;", "command": "toggleVim", "when": "editorTextFocus" },
   { "key": "alt+p", "command": "workbench.action.quickOpen", "when": "editorTextFocus" },
   { "key": "alt+o", "command": "workbench.action.files.openFile", "when": "editorTextFocus" },

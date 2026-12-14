@@ -1,18 +1,17 @@
 # VS Code · 用 Vim 阅读，用 Git 审查
 
 外部 AI 写代码，VS Code 看修改、追调用、偶尔编辑。终端、构建、调试都留给外部 Windows Terminal。
-日常操作见 [快捷键速查表](CHEATSHEET.md)。配置见 [settings.json](User/settings.json) 和 [keybindings.json](User/keybindings.json)。
+日常操作见 [快捷键速查表](CHEATSHEET.html)。配置见 [settings.json](User/settings.json) 和 [keybindings.json](User/keybindings.json)。
 安装 [VSCodeVim](https://github.com/VSCodeVim/Vim) 后使用以下键位，语言扩展自行按需安装。
 
 ## 键位按焦点分工
 
 正文由 VSCodeVim 优先处理，Ctrl+S、Ctrl+Z 显式交还编辑器。侧栏、搜索框和系统的全局热键各自独立。
-[速查表](CHEATSHEET.md) 按操作标出来源。优先用已有的第二组按键，例如 Ctrl+F4 关文件、
+[速查表](CHEATSHEET.html) 按操作标出来源。优先用已有的第二组按键，例如 Ctrl+F4 关文件、
 Ctrl+Insert 复制。如需另配，常用操作沿用 Ctrl 的字母换成 Alt，只在正文聚焦时响应，
 以便继续在查找框用 Alt+R 切换正则表达式等选项。
 
-- `Alt+B` 在整个 VS Code 窗口切换右侧主栏，`Alt+/` 保留当前预览文件并打开本表。
-  速查表使用本机绝对文件 URI，移动仓库后需同步更新 [keybindings.json](User/keybindings.json) 的 `vscode.open` 参数。
+- `Alt+B` 在整个 VS Code 窗口切换右侧主栏。需要查键位时，用浏览器打开仓库中的 HTML。
 - `Alt+;` 调用 VSCodeVim 的 `toggleVim`，暂时恢复默认 Ctrl 键及 Ctrl+K 组合命令。
   这是持续开关，使用后回到正文再次按下。手动移除的面板和调试键仍保持关闭。
 - `Alt+[` / `Alt+]` 按编辑器顺序切换，不占用原本用于滚动的 Alt+PageUp / PageDown。
@@ -28,7 +27,7 @@ Ctrl+Insert 复制。如需另配，常用操作沿用 Ctrl 的字母换成 Alt�
 2. `Ctrl+Shift+F` 搜调用点，`Ctrl+Shift+E` 回文件树。语言服务可用时，`Alt+F12` 预览，
    `F12` 跳定义，`Shift+F12` 查引用，`Alt+←` 回 Diff。用 `F8` / `Shift+F8` 看诊断。
 3. 正文聚焦时按 <kbd>Ctrl + &#96;</kbd> 或 `Ctrl+Shift+C`，用当前本地文件的父目录打开
-   Windows Terminal。比如正在读 `D:\repo\src\main.cpp`，起点是 `D:\repo\src`。
+   Windows Terminal。比如正在读 `repo\src\main.cpp`，起点是 `repo\src`。
    打开的是 wt 的默认配置档。没有保存到磁盘的文件、虚拟文档和远程窗口不触发这两个绑定。
 
 ## 为什么保留一行状态栏
@@ -62,10 +61,7 @@ VS Code 缺少单独调整状态栏字号和高度的原生设置。用 `window.
 
 1. 先按工具文档编译，检查 `%USERPROFILE%\.local\bin\im-select.exe` 可用。
 2. 在仓库的 [settings.json](User/settings.json) 中启用 `vim.autoSwitchInputMethod.enable`，
-   `defaultIM` 设为 `en`。用本机实际绝对路径填写 `obtainIMCmd`（程序路径后加 ` --code`）
-   和 `switchIMCmd`（程序路径后加 ` --code {im}`）。JSON 中反斜杠写两次。
-   1.33.1 用首个空格前的文件名校验命令，不会替你解析 PATH 或用户变量。
-   若用户目录含空格，选用已核实的无空格绝对路径，搬家时一并复查。
+   `defaultIM` 设为 `en`。两条命令保留 `{{IM_SELECT}}`，同步时填入本机路径。VSCodeVim 1.33.1 按首个空格切分命令。
 3. 重载窗口后，在空白文件按 `i`，手动把五笔切中文，按 `Esc` 应回英文，再按 `i` 应恢复中文。
    用 `Shift+R` 再做一次。若输入时主动选择英文，下次进入也应保持英文。
 
@@ -86,10 +82,10 @@ VS Code 缺少单独调整状态栏字号和高度的原生设置。用 `window.
 
 ## 同步与恢复
 
-用 [`$dotfiles-sync code`](../.agents/skills/dotfiles-sync/SKILL.md) 同步编辑器设置和快捷键。
+用 [`$win-sync-config code`](../../.agents/skills/win-sync-config/SKILL.md) 同步编辑器设置和快捷键。
 历史、配置档、任务、代码片段和扩展状态保留在本机。
-核对速查表 URI 和输入法命令。运行 `code --list-extensions` 确认 vscodevim.vim 已安装。
-如需[恢复](../README.md#日常使用)，指定备份批次和文件。
+核对输入法命令。运行 `code --list-extensions` 确认 vscodevim.vim 已安装。
+如需[恢复](../../README.md#日常使用)，指定备份批次和文件。
 
 ## 取舍参考
 

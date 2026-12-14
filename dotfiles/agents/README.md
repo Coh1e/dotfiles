@@ -1,9 +1,9 @@
 # Agents
 
-这里保存跨项目使用的个人技能。[`$dotfiles-sync agents`](../.agents/skills/dotfiles-sync/SKILL.md)
+这里保存跨项目使用的个人技能。[`$win-sync-config agents`](../../.agents/skills/win-sync-config/SKILL.md)
 将 `skills/` 下的技能同步到本机 `%USERPROFILE%\.agents\skills`。本页只供阅读。
 
-维护 dotfiles 的技能放在仓库根目录的 [`.agents/skills/`](../.agents/skills/)，不随个人技能部署。
+维护 Windows 环境的技能放在仓库根目录的 [`.agents/skills/`](../../.agents/skills/)，不随个人技能部署。
 
 ## 个人技能
 
@@ -22,4 +22,4 @@
 新增技能时将入口和配套资源放在同一技能目录，符合规则的文件自动纳管。
 可在上表补充用途，表格不决定同步范围。登录凭据、会话记录和工具缓存留在本机。
 
-同步后在新 Codex 会话输入 `$` 检查技能是否可选。恢复时指明备份批次和技能路径，见[同步与恢复](../README.md#日常使用)。
+同步后在新 Codex 会话输入 `$` 检查技能是否可选。恢复时指明备份批次和技能路径，见[同步与恢复](../../README.md#日常使用)。

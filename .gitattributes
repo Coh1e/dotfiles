@@ -2,3 +2,4 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.lua text eol=lf
+.githooks/* text eol=lf

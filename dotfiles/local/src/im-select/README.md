@@ -6,10 +6,10 @@
 
 ## 从仓库根目录构建
 
-AI 按[路径检查要求](../../../.agents/skills/dotfiles-sync/SKILL.md#只读预检)核实本机 `%USERPROFILE%\.local\bin` 为普通目录，检查父路径及目标文件无重定向。缺失时创建目录，产物只放在本机。
+AI 按[路径检查要求](../../../../.agents/skills/win-sync-config/SKILL.md#只读预检)核实本机 `%USERPROFILE%\.local\bin` 为普通目录，检查父路径及目标文件无重定向。缺失时创建目录，产物只放在本机。
 
 1. 用 `Get-Command gcc.exe` 查找 MinGW GCC。先排除 PATH 问题，缺少编译器时由 AI 按装机范围安装 `mingw-winlibs`。
-2. 仅在程序缺失、源码较新或 `im-select.exe --help` 失败时编译。输入为 `local/src/im-select/im-select.c`，编译选项为 `-std=c11 -Os -Wall -Wextra -s`，链接 `-limm32 -luser32`。用 `-o` 指定本机目录中的临时输出。
+2. 仅在程序缺失、源码较新或 `im-select.exe --help` 失败时编译。输入为 `dotfiles/local/src/im-select/im-select.c`，编译选项为 `-std=c11 -Os -Wall -Wextra -s`，链接 `-limm32 -luser32`。用 `-o` 指定本机目录中的临时输出。
 3. 检查编译退出码和临时程序的 `--help`，验证通过后按根准则备份并替换本机 `im-select.exe`。运行 `where.exe im-select.exe` 核对 PATH。
 
 首项应为当前用户的 `.local\bin\im-select.exe`。切换编译器或回退源码时可手动重编。

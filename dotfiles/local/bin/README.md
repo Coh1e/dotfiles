@@ -1,7 +1,7 @@
 # local/bin
 
-按 [新机准备](../../README.md#新机准备) 确认 `%USERPROFILE%\.local\bin` 已加入 PATH，
-由 AI 按[同步规则](../../.agents/skills/dotfiles-sync/SKILL.md)复制 `preview.cmd`，用 `where.exe preview.cmd` 核对实际命中的入口。`start.cmd` 不改 PATH。
+按 [新机准备](../../../README.md#新机准备) 确认 `%USERPROFILE%\.local\bin` 已加入 PATH，
+由 AI 按[同步规则](../../../.agents/skills/win-sync-config/SKILL.md)复制 `preview.cmd`，用 `where.exe preview.cmd` 核对实际命中的入口。`start.cmd` 不改 PATH。
 
 ## im-select.exe
 

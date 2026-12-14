@@ -1,11 +1,11 @@
 ---
-name: dotfiles-sync
-description: 在本 Windows dotfiles 仓库检查差异、同步受管配置、备份或恢复本机副本。适用于用户主动同步和 AI 修改受管文件后的局部同步。首次装机另见根 README。
+name: win-sync-config
+description: 在 windows-setup 仓库检查差异、同步受管配置、备份或恢复本机副本。适用于用户主动同步和 AI 修改受管文件后的局部同步。首次装机另见根 README。
 ---
 
 # 同步与恢复
 
-先读根 [AGENTS.md](../../../AGENTS.md) 和 [SPEC.md](../../../SPEC.md)。在检出根目录用 PowerShell 7 直接调用系统工具，不生成专用脚本。以下路径以检出根为基准。
+先读根 [AGENTS.md](../../../AGENTS.md)。在检出根目录用 PowerShell 7 直接调用系统工具，不生成专用脚本。以下路径以检出根为基准。
 
 ## 确定范围
 
@@ -21,14 +21,23 @@ description: 在本 Windows dotfiles 仓库检查差异、同步受管配置、�
 
 | 组 | 仓库源目录 | 本机根目录 | 文件规则 |
 | --- | --- | --- | --- |
-| Agents | `agents` | `%USERPROFILE%\.agents` | `skills/<名称>/SKILL.md` 及同一技能目录下全部配套文件 |
-| Clink | `clink` | `%XDG_CONFIG_HOME%\clink` | `start.cmd`、`clink_settings`、`scripts/*.lua` |
-| Fastfetch | `fastfetch` | `%XDG_CONFIG_HOME%\fastfetch` | `config.jsonc` |
-| Preview | `local/bin` | `%USERPROFILE%\.local\bin` | `*.cmd` |
-| Code | `vscode/User` | `%APPDATA%\Code\User` | `settings.json`、`keybindings.json` |
+| Agents | `dotfiles/agents` | `%USERPROFILE%\.agents` | `skills/<名称>/SKILL.md` 及同一技能目录下全部配套文件 |
+| Clink | `dotfiles/clink` | `%XDG_CONFIG_HOME%\clink` | `start.cmd`、`clink_settings`、`scripts/*.lua` |
+| Fastfetch | `dotfiles/fastfetch` | `%XDG_CONFIG_HOME%\fastfetch` | `config.jsonc` |
+| Preview | `dotfiles/local/bin` | `%USERPROFILE%\.local\bin` | `*.cmd` |
+| Code | `dotfiles/vscode/User` | `%APPDATA%\Code\User` | `settings.json`、`keybindings.json` |
 
 仓库根的 `.agents/` 不参与。校验技能入口的 name 与目录名一致。
 检查隐藏文件和忽略项，排除本机状态、凭据、编译产物和缓存。入口损坏、配套文件归属不明或规则变化导致失配时暂停该项，不能推断为删除。
+
+### Code 路径
+
+仅在内存中替换settings.json 模板的占位符，保留其余字节和换行。用 JSON 字符串转义插入值，不回写仓库。
+
+- settings.json 中两处 `{{IM_SELECT}}` 取当前用户 .local/bin/im-select.exe 的绝对路径。路径含空格时先核实可用的无空格路径，否则暂停该项。
+- keybindings.json 按原始字节复制。HTML 速查表仅在仓库中阅读，不部署。
+
+替换次数不符、占位符残留或 JSON 无效时停止该项。比较、暂存、登记和验收均以生成后的 UTF-8 无 BOM 字节为准。写入前重新生成并核对，恢复时直接使用备份。
 
 ## 本机记录
 
@@ -84,5 +93,5 @@ description: 在本 Windows dotfiles 仓库检查差异、同步受管配置、�
 - Clink 在新 CMD + Clink 核对灰色路径、绿色提示符及 Ctrl+T、Ctrl+R、Alt+C 的预览、历史和中文显示。
 - Preview 用 `where.exe preview.cmd` 确认首项，检查文件与目录预览。
 - Fastfetch 在 CMD 运行 `fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"`，应正常显示并退出 0。
-- Code 读取两份 JSON，核对已有状态目录、`code --list-extensions`、速查表 URI 和输入法命令。
-  重开验证 Vim、Alt+/、外部终端、微软五笔 Insert 和 Replace 退出切英与再次进入恢复。
+- Code 读取两份 JSON，核对已有状态目录、`code --list-extensions`、输入法命令。
+  重开验证 Vim、外部终端、微软五笔 Insert 和 Replace 退出切英与再次进入恢复。

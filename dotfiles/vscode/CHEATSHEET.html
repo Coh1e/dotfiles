@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快捷键速查 · VS Code × Vim</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e31;--dim:#506669;--jade:#00695c;--line:#d7dfda;--paper:#f6f6ef;--card:#fffefa;--mono:Consolas,monospace}
+body{margin:0 auto;padding:36px 4vw;max-width:1390px;background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+header{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:32px 38px;background:#103d39;color:#fffef4}
+small,output,footer{font:13px var(--mono);letter-spacing:1px}
+small{color:#a4e4c5}
+h1{margin:12px 0 6px;font-size:clamp(30px,4.2vw,54px);line-height:1.25;letter-spacing:1px}
+h1 span{color:#fcc670}
+p{margin:0}header p{color:#dbebe2}
+#board{position:absolute;z-index:-1;top:-28px;right:-36px;display:grid;grid-template-columns:repeat(7,60px);gap:10px;transform:rotate(-15deg) skewX(6deg)}
+#board i{height:52px;border-radius:9px;background:#22564f;box-shadow:0 6px #0b302c,inset 0 1px #ffffff30;display:grid;place-items:center;color:#9cc9b9;font:600 18px var(--mono)}
+#board .special{color:#103d39;background:#ffca74;box-shadow:0 6px #bb7842}
+#board .mint{color:#103d39;background:#a0e3c1;box-shadow:0 6px #5eaa90}
+nav,#tabs,footer,.row,.keys,.combo,h2{display:flex;align-items:center}
+nav,footer,.row{justify-content:space-between;gap:12px}
+nav{margin:24px 0 18px;flex-wrap:wrap}
+#tabs,.keys{gap:6px;flex-wrap:wrap}
+button,input{color:inherit;font:inherit;outline-offset:4px}
+button{border:0;border-radius:30px;padding:7px 16px;background:transparent;cursor:pointer}
+button:hover{background:#e1eae1}
+button[aria-pressed=true]{background:var(--ink);color:white}
+label{display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid #bbc8bf;background:var(--card);border-radius:12px}
+input{width:220px;background:transparent;border:none;outline:none}
+label:focus-within{outline:2px solid var(--jade)}
+output{color:var(--dim)}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+section{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0 24px 10px}
+h2{font-size:20px;margin:19px 0 5px;gap:10px}
+b{font:700 14px var(--mono);background:#d7f2e5;color:var(--jade);border-radius:8px;padding:6px 8px}
+section:nth-child(even) b{background:#ffedcb;color:#884b11}
+section p{font-size:13px;color:var(--dim);margin-bottom:15px}
+.row{border-top:1px solid #e7ebe5;min-height:43px;padding:8px 0;font-size:14px}
+.row:hover{background:#f2f8f3}
+.keys{justify-content:flex-end}
+.combo{gap:4px}
+kbd{background:linear-gradient(#fff,#f4f4ed);border:1px solid #cbd4cd;box-shadow:0 2px #d7ded6;padding:3px 7px;min-width:26px;text-align:center;border-radius:6px;font:600 13px/1.35 var(--mono)}
+em{font:11px var(--mono);color:var(--jade);margin-left:6px}
+footer{margin:24px 0;color:var(--dim);flex-wrap:wrap;line-height:1.7}
+a{color:var(--jade);text-underline-offset:4px}
+[hidden]{display:none!important}
+main.single{grid-template-columns:minmax(0,820px);justify-content:center}
+@media(max-width:1070px){#board{right:-145px}main{grid-template-columns:1fr}}
+@media(max-width:840px){#board{display:none}body{padding:15px}header{padding:24px}label,input{width:100%;min-width:0}button{padding:6px 10px;font-size:14px}section{padding:0 15px 8px}}
+@media(max-width:540px){.row{gap:5px;flex-wrap:wrap}.keys{margin-left:auto}kbd{padding:3px 5px}#tabs{gap:1px}}
+@media print{body{padding:0;background:white}header{background:white;color:black;padding:0}header p,small{color:black}nav,#board,footer{display:none}main{display:block}section{break-inside:avoid;margin:10px 0}.row{min-height:0;padding:3px}kbd{box-shadow:none}}
+</style>
+<header>
+<small>WINDOWS　/　VS CODE × VIM</small>
+<h1>快捷键<span>速查</span></h1>
+<p>在正文中使用个人键位。常用的 Ctrl 组合被 Vim 占用时，试试 Alt。</p>
+<div id="board" aria-hidden="true"></div>
+</header>
+<nav aria-label="查找快捷键">
+<div id="tabs"></div>
+<label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="search" aria-label="搜索操作或按键" placeholder="搜索操作或按键，如 F12" autocomplete="off">
+<output aria-live="polite"></output></label>
+</nav>
+<main></main>
+<p id="empty" hidden>没有匹配的快捷键。试试更短的关键词，或切换到「全部」。</p>
+<footer><span>个人 · 自定义键位　 Win · Windows 通用键　 其余为 VS Code 默认键</span><a href="User/keybindings.json">查看个人键位 ↗</a></footer>
+<script>
+const groups = [
+['工作区','Alt+B 在侧栏也生效。按住 Ctrl 连按 Tab，按最近使用顺序切换。',[
+['切换右侧主栏','Alt+B','个人'],['搜索文件','Alt+P','个人'],['打开文件','Alt+O','个人'],['新建文件','Alt+N','个人'],['最近项目','Alt+R','个人'],
+['上一个 / 下一个文件','Alt+[ | Alt+]','个人'],['切回最近文件','Ctrl+Tab'],['关闭 / 恢复文件','Ctrl+F4 | Ctrl+Shift+T'],
+['文件树','Ctrl+Shift+E'],['全局搜索','Ctrl+Shift+F'],['源代码管理 · Git','Ctrl+Shift+G'],['选择视图','Alt+Q','个人'],['命令面板','F1']]],
+['审阅','F12 系列需要语言支持。差异审阅中按 Enter 定位到原行。',[
+['跳到行号','Alt+G','个人'],['工作区符号','Alt+T','个人'],['当前文件符号','Ctrl+Shift+O'],
+['跳转 / 预览定义','F12 | Alt+F12'],['查引用 / 找实现','Shift+F12 | Ctrl+F12'],['后退 / 前进','Alt+← | Alt+→'],
+['差异审阅 · Diff','F7 | Shift+F7'],['诊断 · 下一处 / 上一处','F8 | Shift+F8'],['查找 / 替换','Alt+F | Alt+H','个人'],['下一个 / 上一个匹配','F3 | Shift+F3'],
+['拆分编辑器','Ctrl+\\'],['聚焦编辑器组（第六组见原生键）','Ctrl+1…8'],['换行 / 全屏','Alt+Z | F11'],['当前文件目录打开终端','Ctrl+` | Ctrl+Shift+C','个人']]],
+['编辑','用 Windows 剪贴板与外部应用交换文本，保留 Vim 寄存器。',[
+['全选 / 选整行','Alt+A | Alt+L','个人'],['加选下一处','Alt+D','个人'],['撤销光标操作','Alt+U','个人'],
+['复制','Ctrl+Insert','Win'],['粘贴','Shift+Insert','Win'],['剪切','Shift+Delete','Win'],['保存','Ctrl+S'],['撤销 / 重做','Ctrl+Z | Ctrl+Shift+Z'],
+['触发补全','Alt+I','个人'],['参数签名','Ctrl+Shift+Space'],['切换 Tab 移动焦点','Alt+M','个人']]],
+['原生键','在正文按 Alt+; 暂停 Vim，用完再按一次恢复。→ 表示分两次按。已移除的面板和调试键仍关闭。',[
+['暂停 / 恢复 Vim','Alt+;','个人'],['快捷键设置','Ctrl+K Ctrl+S'],['悬浮文档','Ctrl+K Ctrl+I'],
+['全部折叠','Ctrl+K Ctrl+0'],['全部展开','Ctrl+K Ctrl+J'],['按词移动','Ctrl+← | Ctrl+→'],['删除左侧单词','Ctrl+Backspace'],
+['文首 / 文末','Ctrl+Home | Ctrl+End'],['逐行滚动','Ctrl+↑ | Ctrl+↓'],['减少 / 增加缩进','Ctrl+[ | Ctrl+]'],['向上 / 向下添加光标','Ctrl+Alt+↑ | Ctrl+Alt+↓'],['第六组','Ctrl+6'],['前后文件','Ctrl+PageUp | Ctrl+PageDown']]]
+]
+const $ = s => document.querySelector(s)
+function add(parent,tag,text='',cls=''){
+  const e=document.createElement(tag)
+  e.textContent=text
+  e.className=cls
+  parent.append(e)
+  return e
+}
+'1 2 3 4 5 6 7 Q W E R T Y U A S D F G H J Z X C V B N M Fn Alt Ctrl ⇧ ← ↑ →'.split(' ').forEach(k=>add($('#board'),'i',k,k==='B'?'special':k==='F'||k==='Alt'?'mint':''))
+const main=$('main'),input=$('input'),tabs=$('#tabs')
+const norm=s=>s.toLowerCase().replace(/[+\s]/g,'')
+let active=0
+const rows=[]
+groups.forEach(([name,tip,items],i)=>{
+  const section=add(main,'section')
+  const title=add(section,'h2')
+  add(title,'b','0'+(i+1))
+  title.append(name)
+  add(section,'p',tip)
+  for(const [action,keys,origin] of items){
+    const row=add(section,'div','','row')
+    const caption=add(row,'span',action)
+    if(origin) add(caption,'em',origin)
+    const list=add(row,'div','','keys')
+    for(const [index,combo] of keys.split(' | ').entries()){
+      if(index) list.append('/')
+      for(const [step,chord] of combo.split(' ').entries()){
+        if(step) list.append('→')
+        const group=add(list,'span','','combo')
+        chord.split('+').forEach(k=>add(group,'kbd',k))
+      }
+    }
+    rows.push({row,i,text:norm([name,action,keys,origin||'Code'].join(' '))})
+  }
+})
+function filter(){
+  const query=norm(input.value)
+  let count=0
+  for(const {row,i,text} of rows){
+    row.hidden=(active!==0&&i+1!==active)||!text.includes(query)
+    if(!row.hidden) count++
+  }
+  for(const section of main.children) section.hidden=!section.querySelector('.row:not([hidden])')
+  main.classList.toggle('single',main.querySelectorAll('section:not([hidden])').length===1)
+  Array.from(tabs.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===active))
+  $('output').textContent=count+'/'+rows.length
+  $('#empty').hidden=count!==0
+}
+;['全部',...groups.map(g=>g[0])].forEach((name,i)=>{
+  add(tabs,'button',name).onclick=()=>{active=i;filter()}
+})
+input.oninput=filter
+filter()
+</script>
+</html>

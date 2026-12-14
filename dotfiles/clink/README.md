@@ -11,7 +11,7 @@ cmd.exe /d /k "%USERPROFILE%\.config\clink\start.cmd"
 ```
 
 `start.cmd` 是唯一入口，按顺序做四件事：设环境变量 → `doskey` 别名 →
-`fastfetch` 欢迎信息 → `clink inject` 加载 `scripts/` 下的 Lua。AI 按[同步规则](../.agents/skills/dotfiles-sync/SKILL.md)部署改动后，重开终端生效。
+`fastfetch` 欢迎信息 → `clink inject` 加载 `scripts/` 下的 Lua。AI 按[同步规则](../../.agents/skills/win-sync-config/SKILL.md)部署改动后，重开终端生效。
 
 `start.cmd` 里**只能写英文注释**（原因见根 `AGENTS.md`）。
 
@@ -37,7 +37,7 @@ cmd.exe /d /k "%USERPROFILE%\.config\clink\start.cmd"
 ```cmd
 clink set prompt.spacing compact        :: 提示符上方不留空行
 clink set fzf.default_bindings true     :: 启用 Ctrl+T / Ctrl+R / Alt+C
-clink set zoxide.hook pwd               :: 只在 cd 时加目录分
+clink set zoxide.hook pwd
 clink set history.max_lines 10000
 clink set clink.colorize_input true
 ```
@@ -49,7 +49,7 @@ clink set clink.colorize_input true
 `scripts/prompt.lua` 二十行不到：灰色当前路径，换行，绿色 `❯`。
 
 ```
-C:\Users\Neo\Projects
+%USERPROFILE%\Projects
 ❯
 ```
 

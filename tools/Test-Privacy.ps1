@@ -1,0 +1,182 @@
+#requires -Version 7.2
+[CmdletBinding()]
+param(
+    [Parameter(Position=0, Mandatory)]
+    [ValidateSet('Index','Message','Push','History','File','Worktree')]
+    [string]$Mode,
+    [Parameter(Position=1)]
+    [string]$Path
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$utf8 = [Text.UTF8Encoding]::new($false, $true)
+$seen = [Collections.Generic.HashSet[string]]::new()
+$limit = 1MB
+# Audited legacy history (34 commits). Never derive this from a moving ref.
+$baseline = 'f45e6ba1032669aca6dc00db473428135f7c90c8'
+$script:location = 'input'
+$script:reason = 'incomplete check'
+
+function Deny([string]$Why) {
+    $script:reason = $Why
+    throw 'blocked'
+}
+
+# Keep Git stderr, raw paths and matched text out of public build logs.
+function Read-Git {
+    $info = [Diagnostics.ProcessStartInfo]::new('git')
+    $info.UseShellExecute = $false
+    $info.RedirectStandardOutput = $info.RedirectStandardError = $true
+    $info.StandardOutputEncoding = $utf8
+    $info.Environment['GIT_NO_REPLACE_OBJECTS'] = '1'
+    foreach ($arg in $args) { $info.ArgumentList.Add($arg) }
+    $process = [Diagnostics.Process]::Start($info)
+    try {
+        $errors = $process.StandardError.ReadToEndAsync()
+        $result = $process.StandardOutput.ReadToEnd()
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0 -or $errors.Result) { Deny 'git read error' }
+        return $result
+    } finally { $process.Dispose() }
+}
+
+$rules = [ordered]@{
+    'private path' = '(?i)(?:\b(?![c]:[\\]tools[\\]fzf\.exe(?:\)\.| or etc\.))[a-z]:[/\\]|[/\\](?:users|home|documents and settings)[/\\]|\\\\[a-z0-9_.-]+\\|file:/{2}|%5c(?:users)%5c)'
+    'email' = '(?i)[\w.+%-]+@[\w.-]+\.[a-z]{2,}'
+    'network address' = '(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])|(?i)\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b|(?i)\b(?:[0-9a-f]{1,4}:){2,7}:?[0-9a-f]{1,4}\b|(?i)\b[0-9a-f]{1,4}::[0-9a-f:]+\b'
+    'device identity' = '(?i)\b(?:DESKTOP|LAPTOP)-[a-z0-9]{5,}\b|\bS-1-5-21-\d+-\d+-\d+'
+    'private field' = '(?im)(?:user[_-]?name|computername|hostname|machineguid|device[_-]?id|serialnumber|password|passwd|(?!(?<=__zoxide_old)pwd[ ]= cwd\r?$)pwd|secret|token|api[_-]?key|access[_-]?key|authorization|cookie|用户名|计算机名|设备名称|密码)["''\s]*[:=]\s*["'']?[^\s"'';,]+'
+    'credential' = '(?i)-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|\b(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-)[\w-]{12,}|\b(?:AKIA|ASIA)[A-Z0-9]{16}|\bbearer\s+\S{8,}|://[^/\s]+:[^/\s]+@|\beyJ[\w-]{8,}\.[\w-]+\.[\w-]+'
+    'raw export' = '(?i)Windows Registry Editor\s+Version|(?m)^REGEDIT4|<Objs\s+Version=|oid sha256:[a-f0-9]{64}'
+    'opaque data' = '[A-Za-z0-9+/=_-]{256,}'
+}
+if ($IsWindows) {
+    foreach ($value in $env:USERNAME, $env:COMPUTERNAME) {
+        if ($value -and $value.Length -ge 3) {
+            $rules["local identity $($rules.Count)"] = '(?i)(?<![\p{L}\p{N}])' + [regex]::Escape($value) + '(?![\p{L}\p{N}])'
+        }
+    }
+}
+function Check-Text([string]$Value) {
+    if ($Value -match '[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ufffd]') { Deny 'binary or invalid text' }
+    foreach ($rule in $rules.GetEnumerator()) {
+        if ([regex]::IsMatch($Value, $rule.Value, 'None', [timespan]::FromSeconds(2))) {
+            Deny $rule.Key
+        }
+    }
+}
+
+function Check-Name([string]$Name) {
+    Check-Text $Name
+    if ($Name -match '[\r\n\t\\]|(?:^|/)(?:\.env|\.local|\.ssh|\.aws|\.vscode|\.idea|logs?|backups?|reports?|diagnostics?|private|runtime|snapshots?|temp|secrets?|credentials?|exports?|screenshots?|dumps?)(?:[./_-]|$)|\.(?:local|log|reg|bak|dmp|pem|key|pfx|zip|csv|tsv|db|png|jpe?g|pdf)\.|(?:^|/)(?:id_rsa|id_ed25519|known_hosts|authorized_keys)\b') {
+        Deny 'private filename'
+    }
+    if ($Name -cnotmatch '^(?:\.gitignore|\.gitattributes|\.agents/skills/win-manage-pkg/shim\.c|dotfiles/(?:vscode/CHEATSHEET\.html|clink/(?:clink_settings|start\.cmd|scripts/[^/]+\.lua)|fastfetch/config\.jsonc|local/(?:bin/[^/]+\.cmd|src/im-select/im-select\.c))|\.githooks/(?:pre-commit|pre-merge-commit|commit-msg|pre-push)|LICENSE|.+\.(?:md|ps1|psm1|psd1|yml|yaml|json|sh|txt))$') {
+        Deny 'unreviewed file type'
+    }
+}
+
+function Check-Local([string]$File) {
+    $item = Get-Item -Force -LiteralPath $File
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { Deny 'link' }
+    if ($item.Length -gt $limit) { Deny 'oversized file' }
+    Check-Text ($utf8.GetString([IO.File]::ReadAllBytes($item.FullName)))
+}
+
+function Check-Entries([string]$Entries, [string]$Label) {
+    $i = 0
+    foreach ($row in $Entries.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)) {
+        $i++
+        $script:location = "$Label entry $i"
+        if ($row -cnotmatch '^100(?:644|755) (?:blob )?([0-9a-f]{40,64})(?: 0)?\t([\s\S]+)$') {
+            Deny 'link, submodule or unresolved entry'
+        }
+        $id, $name = $Matches[1], $Matches[2]
+        Check-Name $name
+        if ($seen.Add($id)) {
+            if ([long](Read-Git cat-file -s $id) -gt $limit) { Deny 'oversized blob' }
+            Check-Text (Read-Git cat-file blob $id)
+        }
+    }
+}
+
+function Check-Metadata([string]$Text) {
+    # Narrow exceptions for public GitHub aliases in Git identity fields only.
+    $clean = $Text -replace '(?im)^((?:author|committer|tagger) [^<\r\n]+)<(?:[a-z0-9+._\[\]-]+@users\.noreply\.github\.com|noreply@github\.com)> (?=\d+ [+-]\d{4}\r?$)', '$1'
+    Check-Text $clean
+}
+
+function Check-History([string]$Tip) {
+    if ((Read-Git rev-parse --is-shallow-repository).Trim() -ne 'false') { Deny 'shallow history' }
+    if ((Read-Git cat-file -t $Tip).Trim() -eq 'tag') {
+        Check-Metadata (Read-Git cat-file tag $Tip)
+        if ((Read-Git cat-file -p $Tip) -notmatch '(?m)^type commit$') { Deny 'unsupported tag' }
+    }
+    $script:location = 'history baseline'
+    if ($baseline -cnotmatch '^[a-f0-9]{40}$' -or
+        (Read-Git rev-parse --verify "$baseline^{commit}").Trim() -cne $baseline) {
+        Deny 'invalid baseline'
+    }
+    $commit = (Read-Git rev-parse --verify "$Tip^{commit}").Trim()
+    if ((Read-Git merge-base $baseline $commit).Trim() -cne $baseline) {
+        Deny 'baseline is not an ancestor'
+    }
+    # Include merged side branches and check each full snapshot, even after a revert.
+    $range = Read-Git rev-list "$baseline..$commit"
+    foreach ($id in $range.Split([char]10, [StringSplitOptions]::RemoveEmptyEntries)) {
+        if (!$seen.Add($id)) { continue }
+        $label = $id.Substring(0, 10)
+        $script:location = "$label metadata"
+        Check-Metadata (Read-Git cat-file commit $id)
+        Check-Entries (Read-Git ls-tree -rz $id) $label
+    }
+}
+
+try {
+    if ($Mode -eq 'File') {
+        Check-Name ([IO.Path]::GetFileName($Path))
+        Check-Local $Path
+    } else {
+        $root = (Read-Git rev-parse --show-toplevel).Trim()
+        if (!(Test-Path -LiteralPath $root) -or (Get-Item $root).FullName -ne (Get-Location).Path -or
+            (Get-Item $root).FullName -ne (Split-Path $PSScriptRoot)) { Deny 'wrong repository' }
+        switch ($Mode) {
+            Index { Check-Entries (Read-Git ls-files --stage -z) 'index' }
+            Message {
+                Check-Local $Path
+                foreach ($role in 'AUTHOR','COMMITTER') {
+                    Check-Metadata ($role.ToLowerInvariant() + ' ' + (Read-Git var "GIT_${role}_IDENT").Trim())
+                }
+            }
+            Worktree {
+                $i = 0
+                # The index still lists tracked files removed from the working tree.
+                $deleted = (Read-Git ls-files -z --deleted).Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)
+                foreach ($name in (Read-Git ls-files -z --cached --others --exclude-standard).Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)) {
+                    $i++
+                    $script:location = "worktree entry $i"
+                    if ($deleted -ccontains $name -and !(Test-Path -LiteralPath $name -ErrorAction Stop)) { continue }
+                    Check-Name $name
+                    Check-Local $name
+                }
+            }
+            History {
+                $tip = if ($env:GITHUB_REF -like 'refs/tags/*') { $env:GITHUB_REF } else { 'HEAD' }
+                if ($env:GITHUB_REF) { Check-Text $env:GITHUB_REF }
+                Check-History $tip
+            }
+            Push {
+                while ($null -ne ($line = [Console]::ReadLine())) {
+                    if ($line -cnotmatch '^(\S+) ([a-f0-9]{40,64}) (\S+) [a-f0-9]{40,64}$') { Deny 'invalid push input' }
+                    $id, $ref = $Matches[2], $Matches[3]
+                    Check-Text $ref
+                    if ($id -notmatch '^0+$') { Check-History $id }
+                }
+            }
+        }
+    }
+    Write-Host "Privacy OK ($Mode)"
+} catch {
+    [Console]::Error.WriteLine("Privacy blocked ($Mode, $script:location): $script:reason")
+    exit 1
+}
