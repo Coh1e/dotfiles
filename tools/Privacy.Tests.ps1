@@ -177,3 +177,6 @@ try {
         Remove-Item -LiteralPath $dir -Recurse -Force
     }
 }
+
+# Do not propagate the expected hook failure to the Actions PowerShell wrapper.
+exit 0
