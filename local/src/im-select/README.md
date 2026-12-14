@@ -6,7 +6,7 @@
 
 ## 从仓库根目录构建
 
-AI 按[根准则](../../../AGENTS.md#按差异执行)核实本机 `%USERPROFILE%\.local\bin` 为普通目录，检查父路径及目标文件无重定向。缺失时创建目录，产物只放在本机。
+AI 按[路径检查要求](../../../.agents/skills/dotfiles-sync/SKILL.md#只读预检)核实本机 `%USERPROFILE%\.local\bin` 为普通目录，检查父路径及目标文件无重定向。缺失时创建目录，产物只放在本机。
 
 1. 用 `Get-Command gcc.exe` 查找 MinGW GCC。先排除 PATH 问题，缺少编译器时由 AI 按装机范围安装 `mingw-winlibs`。
 2. 仅在程序缺失、源码较新或 `im-select.exe --help` 失败时编译。输入为 `local/src/im-select/im-select.c`，编译选项为 `-std=c11 -Os -Wall -Wextra -s`，链接 `-limm32 -luser32`。用 `-o` 指定本机目录中的临时输出。

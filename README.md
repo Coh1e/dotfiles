@@ -1,24 +1,25 @@
 # dotfiles
 
-个人配置仓库。主力环境是 **Windows + CMD + Clink**。终端工具优先用 XDG
-（`%XDG_CONFIG_HOME%` = `%USERPROFILE%\.config`），Agent 配置放在 `%USERPROFILE%\.agents`，
-VS Code 使用 Windows 默认用户目录。
+我的 Windows 工作环境，主力是 **CMD + Clink**，用 VS Code 阅读和审查代码。
+仓库保存可复用的配置。工具读取本机副本，我通过 AI 把仓库的改动同步到本机。
 
-## 部署
+## 日常使用
 
-在本仓库直接告诉 AI 要做什么。AI 按 [操作准则](AGENTS.md) 处理，修改受管配置后默认部署到当前机器并验收。无需运行部署脚本。
+在仓库里告诉 AI 要做什么。手动编辑仓库文件后，也可以直接调用
+[`$dotfiles-sync`](.agents/skills/dotfiles-sync/SKILL.md)。
 
-| 你可以这样说 | AI 会怎么做 |
+| 你可以这样说 | 结果 |
 | --- | --- |
-| 只检查环境，告诉我哪些配置没生效。 | 只读比较并报告差异。 |
-| 只改仓库里的 VS Code 字号，先别部署。 | 修改仓库并检查改动，本机保持原样。 |
-| 把 VS Code 字号改成 16。 | 修改仓库，部署 settings.json 并验证，保留本机快捷键。 |
-| 部署全部 dotfiles。 | 按[受管文件清单](AGENTS.md#受管文件清单)检查五组配置，只复制有差异或缺失的文件。 |
-| 把这台新机配好，把 CMD + Clink 设为默认。 | 检查依赖、补齐缺项、配置终端、部署并验收。 |
+| 只检查本机和仓库有什么差异 | 列出差异，不写入 |
+| 把 VS Code 字号改成 16 | 修改并同步 settings.json，提示其他待同步项 |
+| 只改仓库里的字号，先别同步 | 仅修改仓库 |
+| `$dotfiles-sync` | 对齐全部受管配置 |
+| `$dotfiles-sync clink` | 仅同步 Clink |
+| 恢复指定备份批次里的 Clink 配置 | 先保存当前版本，再恢复并报告差异 |
 
-应用使用本机副本。部署会先备份有差异的本机文件，再用仓库版本整份替换。
-要保留应用内的修改，可以先让 AI 比较并把指定改动合入仓库。需要恢复时说明工具和备份批次，
-AI 按[备份与恢复规则](AGENTS.md#按差异执行)处理。旧环境见[联接迁移](AGENTS.md#旧联接迁移)。
+同步会按仓库版本整份覆盖有差异的文件，并清理仓库已删除的已登记文件。
+如需保留在应用中手调的设置，先让 AI 比较并把指定改动合入仓库。
+部署记录和备份保存在本机 `%XDG_STATE_HOME%\dotfiles` 下。
 
 ## 为什么这样配
 
@@ -34,21 +35,34 @@ AI 按[备份与恢复规则](AGENTS.md#按差异执行)处理。旧环境见[�
 
 ## 文档索引
 
-| 文件                 | 内容                                          |
-| -------------------- | --------------------------------------------- |
-| [agents/README.md](agents/README.md) | 全局约定、技能入口、迁移与回退 |
-| `clink/README.md`    | `start.cmd` 设了哪些变量、快捷键、fzf 常用管道 |
-| [local/bin](local/bin/README.md) | PATH 工具入口与文件预览 |
-| [im-select](local/src/im-select/README.md) | 微软五笔中英文切换、MinGW 编译、状态诊断 |
-| [vscode/README.md](vscode/README.md) | 极简界面、审阅路径、快捷键、旧配置迁移与回退 |
-| `fastfetch/README.md`| 欢迎信息显示哪些项                             |
-| `AGENTS.md`          | 部署、修复、回退与验收                     |
+- [设计规范](SPEC.md) · [AI 维护约定](AGENTS.md) · [同步与恢复](.agents/skills/dotfiles-sync/SKILL.md)
+- [个人技能](agents/README.md) · [Clink 启动和快捷键](clink/README.md) · [Fastfetch 欢迎信息](fastfetch/README.md)
+- [文件预览](local/bin/README.md) · [VS Code 审阅路径](vscode/README.md) · [im-select 输入法切换](local/src/im-select/README.md)
 
 ## 新机依赖
 
 - Windows 10/11、PowerShell 7、Git、Windows Terminal 和 [Scoop](https://scoop.sh)。已有检出直接复用。尚未检出时在选定的父目录运行 `git clone https://github.com/Coh1e/dotfiles.git`。
 - 终端用 `clink fzf fd zoxide fastfetch git ripgrep`，文本和图片预览用 `bat chafa`，压缩包预览可加 `7zip`。`gh`、`lazygit`、`pi-coding-agent` 按需安装。
 - 编辑用 Windows 稳定版 VS Code 和 `vscodevim.vim`。中文环境优先微软五笔。用 Scoop 维护的 MinGW GCC 在本机[编译 im-select](local/src/im-select/README.md)，再接入 [VSCodeVim 输入法切换](vscode/README.md#输入法切换)。无需额外的英文键盘或输入法扩展。
+
+## 新机准备
+
+可以直接告诉 AI「把这台新机配好，把 CMD + Clink 设为默认」。首次装机由 AI 按以下顺序处理。
+
+1. 用 `Get-Command`、Scoop 已装列表和已有安装路径核对[依赖](#新机依赖)。区分缺包和 PATH 缺项，只安装缺失的必要包。
+2. 比较用户级与进程环境变量，保留有效的自定义值，冲突先查来源。HOME 默认取 USERPROFILE。
+   XDG_CONFIG_HOME、XDG_DATA_HOME、XDG_STATE_HOME、XDG_CACHE_HOME 默认分别取 HOME 下的
+   `.config`、`.local\share`、`.local\state`、`.cache`。仅补齐缺失的用户变量并刷新当前进程。
+3. 核对普通目录，只补建配置根、数据根下的 zoxide、状态根下的 clink 和缓存根。
+   展开变量后按完整路径比较用户与系统 PATH。缺少 `%USERPROFILE%\.local\bin` 时仅向用户 PATH 追加一次，
+   保留已有条目和变量引用，勿把进程 PATH 写回。
+4. 用 `$dotfiles-sync` 同步配置，再配置[终端入口](#终端入口)和 [VS Code](vscode/README.md)。
+   按已有配置档 GUID 更新，缺失才新增。保留其他配置和默认选择，除非用户要求切换。
+5. 中文环境按 [im-select](local/src/im-select/README.md) 检查本机产物，缺失、失效或源码较新时才编译。
+   优先复用 MinGW GCC。核对[两条输入法命令](vscode/README.md#输入法切换)的本机绝对路径。
+   保留输入法列表，无需新增美式键盘。
+6. 刷新环境后在新终端复核变量与 PATH，按[同步验收](.agents/skills/dotfiles-sync/SKILL.md#验收)检查各工具。
+   再检查一次依赖、环境、目录与配置，应无待写入项。
 
 ## 终端入口
 

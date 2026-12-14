@@ -84,21 +84,12 @@ VS Code 缺少单独调整状态栏字号和高度的原生设置。用 `window.
 调试控制台、构建和启动调试的常用快捷键。VS Code 仍提供这些内置命令，菜单、命令面板、
 扩展或工作区配置仍可打开面板。若旧工作区保留了面板，用 F1 找 View: Close Panel。
 
-## 迁移与回退
+## 同步与恢复
 
-AI 按[清单](../AGENTS.md#受管文件清单)部署 Code 组，只管理 `settings.json` 和 `keybindings.json`。
-历史、配置档、任务、代码片段和扩展状态由本机维护。新机无需创建 User.local。
+用 [`$dotfiles-sync code`](../.agents/skills/dotfiles-sync/SKILL.md) 同步编辑器设置和快捷键。
+历史、配置档、任务、代码片段和扩展状态保留在本机。
 核对速查表 URI 和输入法命令。运行 `code --list-extensions` 确认 vscodevim.vim 已安装。
-
-旧部署迁移前完全退出 VS Code，按[根操作指南](../AGENTS.md#旧联接迁移)备份。
-下文 User 和 User.local 都位于 `%APPDATA%\Code`。
-
-1. 核实 User 指向仓库 vscode\User。其下 globalStorage、History、snippets、sync、
-   workspaceStorage、profiles 应分别指向 User.local 下同名普通目录。分别备份两套文件。
-2. 仅解除 User 联接和六条反向联接。确认入口空缺后把 User.local 改名为 User。
-   补齐旧入口中的本机独有文件，同名异内容的非受管文件保留两份并暂停核对。
-3. 部署 Code 组，复查已有状态文件、扩展、历史和快捷键。日常恢复见[备份说明](../AGENTS.md#按差异执行)。
-   迁移中断需回退时先保存新数据，恢复原 User.local 和六条引用，最后恢复旧 User 入口。
+如需[恢复](../README.md#日常使用)，指定备份批次和文件。
 
 ## 取舍参考
 

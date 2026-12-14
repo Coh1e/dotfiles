@@ -11,7 +11,7 @@ cmd.exe /d /k "%USERPROFILE%\.config\clink\start.cmd"
 ```
 
 `start.cmd` 是唯一入口，按顺序做四件事：设环境变量 → `doskey` 别名 →
-`fastfetch` 欢迎信息 → `clink inject` 加载 `scripts/` 下的 Lua。AI 按[清单](../AGENTS.md#受管文件清单)部署改动后，重开终端生效。
+`fastfetch` 欢迎信息 → `clink inject` 加载 `scripts/` 下的 Lua。AI 按[同步规则](../.agents/skills/dotfiles-sync/SKILL.md)部署改动后，重开终端生效。
 
 `start.cmd` 里**只能写英文注释**（原因见根 `AGENTS.md`）。
 
