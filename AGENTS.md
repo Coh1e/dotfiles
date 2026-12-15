@@ -1,4 +1,4 @@
-# windows-setup 维护约定
+# workstation 维护约定
 
 先读[使用指南](README.md)及相关工具说明。在检出根目录用 PowerShell 7，先核对 `git rev-parse --show-toplevel`、`git --no-optional-locks status -sb` 和 `git --no-optional-locks status --porcelain -uall`。保留已有工作，不自动拉取、清理或提交。
 

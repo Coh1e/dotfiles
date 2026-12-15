@@ -1,6 +1,8 @@
-# windows-setup
+# workstation
 
-我的 Windows 工作环境，从新机配置到日常维护。用 CMD + Clink 找文件，用 VS Code 和 Vim 阅读、审查代码，构建和调试留在 Windows Terminal。
+这里存放我的工作环境配置和工具。部分 VS Code 配置和个人 Agent 技能可以跨平台复用，装机和日常维护流程目前面向 Windows。
+
+在 Windows 上，我用 CMD + Clink 找文件，用 VS Code 和 Vim 阅读、审查代码，在 Windows Terminal 里构建和调试。
 
 ## 日常使用
 

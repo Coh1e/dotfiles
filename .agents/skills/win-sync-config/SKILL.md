@@ -1,6 +1,6 @@
 ---
 name: win-sync-config
-description: 在 windows-setup 仓库检查差异、同步受管配置、备份或恢复本机副本。适用于用户主动同步和 AI 修改受管文件后的局部同步。首次装机另见根 README。
+description: 在 workstation 仓库检查差异、同步受管配置、备份或恢复本机副本。适用于用户主动同步和 AI 修改受管文件后的局部同步。首次装机另见根 README。
 ---
 
 # 同步与恢复

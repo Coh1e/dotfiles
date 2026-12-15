@@ -3,7 +3,7 @@
 $ErrorActionPreference = 'Stop'
 $source = Split-Path $PSScriptRoot
 $parent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
-$dir = Join-Path $parent ('windows-setup-test-' + [guid]::NewGuid().ToString('N'))
+$dir = Join-Path $parent ('workstation-test-' + [guid]::NewGuid().ToString('N'))
 $script:passed = 0
 
 function Run-Git {
@@ -173,7 +173,7 @@ try {
     Pop-Location
     $resolved = (Get-Item -LiteralPath $dir -Force)
     if ($resolved.FullName -eq $dir -and $resolved.Parent.FullName -eq $parent.TrimEnd('\','/') -and
-        $resolved.Name -match '^windows-setup-test-[a-f0-9]{32}$' -and !$resolved.LinkType) {
+        $resolved.Name -match '^workstation-test-[a-f0-9]{32}$' -and !$resolved.LinkType) {
         Remove-Item -LiteralPath $dir -Recurse -Force
     }
 }
