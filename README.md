@@ -2,7 +2,7 @@
 
 这里存放我的工作环境配置和工具。部分 VS Code 配置和个人 Agent 技能可以跨平台复用，装机和日常维护流程目前面向 Windows。
 
-在 Windows 上，我用 CMD + Clink 找文件，用 VS Code 和 Vim 阅读、审查代码，在 Windows Terminal 里构建和调试。
+在 Windows 上，我用 CMD + Clink 找文件，主编辑器是 [Emacs](dotfiles/emacs/README.md)，在 Windows Terminal 里构建和调试。资源管理器里按 `Ctrl+L` 输入 `emacs`，或直接在终端输入 `emacs`，都能打开当前目录。
 
 ## 日常使用
 
@@ -13,7 +13,7 @@
 | [基础环境](.agents/skills/win-setup-env/SKILL.md) | `$win-setup-env` 只检查 XDG 和 PATH |
 | [软件管理](.agents/skills/win-manage-pkg/SKILL.md) | `$win-manage-pkg` 更新命令行工具，列出跳过项 |
 | [系统清理](.agents/skills/win-cleanup/SKILL.md) | `$win-cleanup` 只隐藏 ChatGPT 右键菜单，保留文件关联 |
-| [配置同步](.agents/skills/win-sync-config/SKILL.md) | `$win-sync-config code` 只比较 VS Code 配置 |
+| [配置同步](.agents/skills/win-sync-config/SKILL.md) | `$win-sync-config Emacs` 只比较 Emacs 配置 |
 
 合并前已在 Windows 上验证 GCC 编译的 shim 和从 Scoop 迁移的命令行工具。TinyCC 编译和 ChatGPT 系统集成清理尚未实机验证。
 
@@ -27,10 +27,12 @@
 
 1. 请 Agent 检查基础环境，确认目录和命令优先级后初始化。再检查已装软件和 PATH，只补缺失项。
 2. 终端使用 `clink fzf fd zoxide fastfetch ripgrep`，[文件预览](dotfiles/local/bin/README.md)使用 `bat chafa`，压缩包可加 `7zip`。按需安装 `gh lazygit pi-coding-agent`。
-3. 安装稳定版 VS Code 和 `vscodevim.vim`。[Zig 开发](dotfiles/vscode/README.md#zig)按需安装 Zig、ZLS 和 `ziglang.vscode-zig`。中文环境用微软五笔，按说明用 MinGW GCC [编译 im-select](dotfiles/local/src/im-select/README.md)。
+3. 按 [Windows Emacs](dotfiles/emacs/README.md) 安装编辑器和依赖，用 MinGW GCC 构建[启动器](dotfiles/local/src/emacs-launch/emacs-launch.c)、[输入法模块](dotfiles/local/src/emacs-ime/emacs-ime.c)和可选的[滚动计时模块](dotfiles/local/src/emacs-frame/emacs-frame.c)。Zig 开发按需安装匹配的 Zig 和 ZLS。
 4. 同步配置，设置[终端入口](#终端入口)，重开终端并按[同步验收](.agents/skills/win-sync-config/SKILL.md#验收)复查。
 
-[Clink](dotfiles/clink/README.md) · [Fastfetch](dotfiles/fastfetch/README.md) · [VS Code](dotfiles/vscode/README.md) · [快捷键速查表](dotfiles/vscode/CHEATSHEET.html) · [个人技能](dotfiles/agents/README.md)
+日常参考 [Emacs 快捷键速查表](dotfiles/emacs/CHEATSHEET.html)。仓库保留可选的 [VS Code 配置](dotfiles/vscode/README.md) 和 [im-select 构建说明](dotfiles/local/src/im-select/README.md)。
+
+[Clink](dotfiles/clink/README.md) · [Fastfetch](dotfiles/fastfetch/README.md) · [VS Code 快捷键速查表](dotfiles/vscode/CHEATSHEET.html) · [个人技能](dotfiles/agents/README.md)
 
 ## 终端入口
 

@@ -26,9 +26,16 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 | Fastfetch | `dotfiles/fastfetch` | `%XDG_CONFIG_HOME%\fastfetch` | `config.jsonc` |
 | Preview | `dotfiles/local/bin` | `%USERPROFILE%\.local\bin` | `*.cmd` |
 | Code | `dotfiles/vscode/User` | `%APPDATA%\Code\User` | `settings.json`、`keybindings.json` |
+| Emacs | `dotfiles/emacs` | `%XDG_CONFIG_HOME%\emacs` | `early-init.el`、`init.el`、`lisp/ws-*.el`（小写字母与连字符） |
 
 仓库根的 `.agents/` 不参与。校验技能入口的 name 与目录名一致。
 检查隐藏文件和忽略项，排除本机状态、凭据、编译产物和缓存。入口损坏、配套文件归属不明或规则变化导致失配时暂停该项，不能推断为删除。
+
+### Emacs 路径
+
+仅同步表内 UTF-8 源文件。检查入口与模块可加载，逐个核对内容哈希；速查表、测试、说明不部署。
+包、编译缓存、历史、服务文件、动态模块和启动器不入登记。终端入口 emacs.com、资源管理器入口 emacs-open.exe、输入法和滚动计时模块按 [Emacs 说明](../../../dotfiles/emacs/README.md) 单独构建和验收。
+运行中的 Emacs 先保存用户工作，重启后使用新配置，不能强制结束进程。
 
 ### Code 路径
 
@@ -95,3 +102,4 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 - Fastfetch 在 CMD 运行 `fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"`，应正常显示并退出 0。
 - Code 读取两份 JSON，核对已有状态目录、`code --list-extensions`、输入法命令。
   重开验证 Vim、外部终端、微软五笔 Insert 和 Replace 退出切英与再次进入恢复。
+- Emacs 检查启动无错误、资源管理器 Ctrl+L 和 Windows Terminal 的 emacs 命令、客户端复用、搜索与审查、外部终端路径、五笔切换、滚动计时释放和首次定义跳转，按 [说明](../../../dotfiles/emacs/README.md) 运行测试。核对配置所在目录及缓存分离。

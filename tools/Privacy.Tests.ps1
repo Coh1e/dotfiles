@@ -85,6 +85,26 @@ try {
     Set-Content other.html $good
     Assert-Scan 'unreviewed HTML' 1 Worktree
     Remove-Item -LiteralPath other.html
+    foreach ($subdir in 'dotfiles/emacs/lisp','tests/emacs','dotfiles/local/src/emacs-ime','dotfiles/local/src/emacs-frame',
+                         'dotfiles/local/src/emacs-launch') {
+        New-Item -ItemType Directory -Path $subdir | Out-Null
+    }
+    $sources = 'dotfiles/emacs/early-init.el','dotfiles/emacs/init.el','dotfiles/emacs/lisp/ws-input.el',
+        'dotfiles/emacs/CHEATSHEET.html','tests/emacs/ws-input-tests.el','dotfiles/local/src/emacs-ime/emacs-ime.c',
+        'dotfiles/local/src/emacs-frame/emacs-frame.c','dotfiles/local/src/emacs-launch/emacs-launch.c'
+    foreach ($file in $sources) { Set-Content -LiteralPath $file -Value $good }
+    Assert-Scan 'Emacs sources' 0 Worktree
+    Set-Content dotfiles/emacs/init.el $address
+    Assert-Scan 'private Emacs configuration' 1 Worktree
+    foreach ($file in $sources) { Remove-Item -LiteralPath $file }
+    foreach ($file in 'other.el','dotfiles/emacs/custom.el','dotfiles/emacs/lisp/ws-test.elc','dotfiles/local/src/emacs-ime/emacs-ime.dll',
+                      'dotfiles/local/src/emacs-frame/emacs-frame.dll','dotfiles/local/src/emacs-frame/other.c',
+                      'dotfiles/local/src/emacs-launch/emacs.exe','dotfiles/local/src/emacs-launch/emacs.com',
+                      'dotfiles/local/src/emacs-launch/other.c') {
+        Set-Content -LiteralPath $file -Value $good
+        Assert-Scan 'unmanaged Emacs file' 1 Worktree
+        Remove-Item -LiteralPath $file
+    }
     New-Item -ItemType Directory -Path .agents/skills/win-manage-pkg | Out-Null
     Set-Content .agents/skills/win-manage-pkg/shim.c 'int main(void) { return 0; }'
     Assert-Scan 'shim source' 0 Worktree

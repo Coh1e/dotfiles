@@ -71,7 +71,7 @@ function Check-Name([string]$Name) {
     if ($Name -match '[\r\n\t\\]|(?:^|/)(?:\.env|\.local|\.ssh|\.aws|\.vscode|\.idea|logs?|backups?|reports?|diagnostics?|private|runtime|snapshots?|temp|secrets?|credentials?|exports?|screenshots?|dumps?)(?:[./_-]|$)|\.(?:local|log|reg|bak|dmp|pem|key|pfx|zip|csv|tsv|db|png|jpe?g|pdf)\.|(?:^|/)(?:id_rsa|id_ed25519|known_hosts|authorized_keys)\b') {
         Deny 'private filename'
     }
-    if ($Name -cnotmatch '^(?:\.gitignore|\.gitattributes|\.agents/skills/win-manage-pkg/shim\.c|dotfiles/(?:vscode/CHEATSHEET\.html|clink/(?:clink_settings|start\.cmd|scripts/[^/]+\.lua)|fastfetch/config\.jsonc|local/(?:bin/[^/]+\.cmd|src/im-select/im-select\.c))|\.githooks/(?:pre-commit|pre-merge-commit|commit-msg|pre-push)|LICENSE|.+\.(?:md|ps1|psm1|psd1|yml|yaml|json|sh|txt))$') {
+    if ($Name -cnotmatch '^(?:\.gitignore|\.gitattributes|\.agents/skills/win-manage-pkg/shim\.c|tests/emacs/ws-[a-z-]+-tests\.el|dotfiles/(?:(?:vscode|emacs)/CHEATSHEET\.html|emacs/(?:(?:early-)?init|lisp/ws-[a-z-]+)\.el|clink/(?:clink_settings|start\.cmd|scripts/[^/]+\.lua)|fastfetch/config\.jsonc|local/(?:bin/[^/]+\.cmd|src/(?:im-select/im-select|emacs-ime/emacs-ime|emacs-frame/emacs-frame|emacs-launch/emacs-launch)\.c))|\.githooks/(?:pre-commit|pre-merge-commit|commit-msg|pre-push)|LICENSE|.+\.(?:md|ps1|psm1|psd1|yml|yaml|json|sh|txt))$') {
         Deny 'unreviewed file type'
     }
 }

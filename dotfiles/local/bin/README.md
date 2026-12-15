@@ -3,6 +3,12 @@
 按 [新机准备](../../../README.md#新机准备) 确认 `%USERPROFILE%\.local\bin` 已加入 PATH，
 由 AI 按[同步规则](../../../.agents/skills/win-sync-config/SKILL.md)复制 `preview.cmd`，用 `where.exe preview.cmd` 核对实际命中的入口。`start.cmd` 不改 PATH。
 
+## emacs
+
+终端的 `emacs.com` 与资源管理器的 `emacs-open.exe` 共用[启动器源码](../src/emacs-launch/emacs-launch.c)。
+按 [Emacs 说明](../../emacs/README.md) 在仓库外编译安装并登记当前用户的 App Paths。
+两个入口均位于本机 `~/.local/bin`，与原生 `emacs.exe` 共存，不纳入 Preview 同步。
+
 ## im-select.exe
 
 Windows 中文输入法的中英文模式开关。运行 `im-select` 查询，`im-select en` 或
