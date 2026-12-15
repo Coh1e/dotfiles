@@ -3,10 +3,24 @@
 按 [新机准备](../../../README.md#新机准备) 确认 `%USERPROFILE%\.local\bin` 已加入 PATH，
 由 AI 按[同步规则](../../../.agents/skills/win-sync-config/SKILL.md)复制 `preview.cmd`，用 `where.exe preview.cmd` 核对实际命中的入口。`start.cmd` 不改 PATH。
 
+## Rust 和 Go
+
+| 来源 | 公共入口 | 数量 |
+| --- | --- | ---: |
+| [Rust GNU](#rust-和-go) | `rustc` `rustdoc` `cargo` `rustfmt` `cargo-fmt` `cargo-clippy` `rust-analyzer` | 7 |
+| [Go](#rust-和-go) | `go` `gofmt` | 2 |
+| LLVM | `clangd` | 1 |
+
+从 Rust 官方 stable 清单选 `x86_64-pc-windows-gnu`，合并同版 rustc、rust-std、rust-mingw、cargo、rustfmt、clippy、rust-analyzer 和通用 rust-src 到 `~/.local/opt/rust`。无需 rustup 或 MSVC。Go 官方 windows-amd64 ZIP 的 go 目录放在 `~/.local/opt/go`。clangd 的 bin 和 lib 一同放在 `~/.local/opt/clangd`。上表入口指向各自的 `bin/<命令>.exe`。gopls 从官方 Go 模块构建，独立程序放用户 bin。
+
+用 `rustc -vV` 核对 host。在临时目录执行 `cargo new hello`，进入 hello 后运行 `cargo run`、`cargo fmt --check`、`cargo clippy` 和 `cargo test`。Cargo 通过 PATH 找两个子命令，clippy-driver 留在原目录。
+
+用 `go env GOROOT CC CGO_ENABLED` 核对 Go 目录、gcc 和 1。在空目录用 `go mod init example.org/hello`，写入 main.go 后运行 `gofmt -w main.go`、`go run .` 和 `go test ./...`。用含 `import "C"` 的示例检查 MinGW 链接。
+
 ## emacs
 
 终端的 `emacs.com` 与资源管理器的 `emacs-open.exe` 共用[启动器源码](../src/emacs-launch/emacs-launch.c)。
-按 [Emacs 说明](../../emacs/README.md) 在仓库外编译安装并登记当前用户的 App Paths。
+按 [Emacs 说明](../../emacs/MAINTENANCE.md) 在仓库外编译安装并登记当前用户的 App Paths。
 两个入口均位于本机 `~/.local/bin`，与原生 `emacs.exe` 共存，不纳入 Preview 同步。
 
 ## im-select.exe

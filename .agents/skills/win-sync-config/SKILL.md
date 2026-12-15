@@ -33,8 +33,8 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 
 ### Emacs 路径
 
-仅同步表内 UTF-8 源文件。检查入口与模块可加载，逐个核对内容哈希；速查表、测试、说明不部署。
-包、编译缓存、历史、服务文件、动态模块和启动器不入登记。终端入口 emacs.com、资源管理器入口 emacs-open.exe、输入法和滚动计时模块按 [Emacs 说明](../../../dotfiles/emacs/README.md) 单独构建和验收。
+仅同步表内 UTF-8 源文件。检查入口与模块可加载，逐个核对内容哈希；测试和说明不部署。
+包、编译缓存、历史、服务文件、动态模块和启动器不入登记。终端入口 emacs.com、资源管理器入口 emacs-open.exe、输入法和滚动计时模块按 [Emacs 维护手册](../../../dotfiles/emacs/MAINTENANCE.md) 单独构建和验收。
 运行中的 Emacs 先保存用户工作，重启后使用新配置，不能强制结束进程。
 
 ### Code 路径
@@ -102,4 +102,4 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 - Fastfetch 在 CMD 运行 `fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"`，应正常显示并退出 0。
 - Code 读取两份 JSON，核对已有状态目录、`code --list-extensions`、输入法命令。
   重开验证 Vim、外部终端、微软五笔 Insert 和 Replace 退出切英与再次进入恢复。
-- Emacs 检查启动无错误、资源管理器 Ctrl+L 和 Windows Terminal 的 emacs 命令、客户端复用、搜索与审查、外部终端路径、五笔切换、滚动计时释放和首次定义跳转，按 [说明](../../../dotfiles/emacs/README.md) 运行测试。核对配置所在目录及缓存分离。
+- Emacs 检查启动无错误、资源管理器 Ctrl+L 和 Windows Terminal 的 emacs 命令、客户端复用、普通 Dired 缓冲区、my-terminal 的起始目录、原生与 Evil 键位、当前文件搜索、行标记、五笔切换、滚动计时释放、定义跳转与引用，按 [维护手册](../../../dotfiles/emacs/MAINTENANCE.md#验收) 运行测试。核对配置所在目录及缓存分离。
