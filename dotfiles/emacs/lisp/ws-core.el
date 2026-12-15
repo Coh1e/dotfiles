@@ -67,31 +67,7 @@
 (global-auto-revert-mode 1)
 (global-so-long-mode 1)
 (blink-cursor-mode -1)
-(load-theme 'modus-vivendi t)
-(dolist (face '(mode-line mode-line-active mode-line-inactive))
-  (when (facep face)
-    (set-face-attribute face nil :foreground "#FFFFFF"
-                        :background (if (eq face 'mode-line-inactive) "#334155" "#164E63")
-                        :height 1.07 :box '(:line-width 4 :style flat-button))))
-(setq-default mode-line-format
-              '(" " (:eval (if (bound-and-true-p evil-local-mode)
-                                (upcase (symbol-name evil-state)) "EMACS"))
-                "   " mode-line-modified "  " mode-line-buffer-identification
-                "    " mode-name " " mode-line-format-right-align " %l:%c    %p  "))
-
-(defun ws-frame (frame)
-  "Configure each GUI FRAME, including a daemon's first client."
-  (with-selected-frame frame
-    ;; The native point-motion shortcut compares the actual face attributes.
-    ;; A buffer-local face remap alone still forces a full redisplay.
-    (when (eq window-system 'w32)
-      (set-frame-parameter frame 'font-backend '(gdi harfbuzz))
-      (copy-face 'line-number 'line-number-current-line frame))
-    (when (and (eq window-system 'w32) (find-font (font-spec :family "Microsoft YaHei")))
-      ;; A default-fontset fallback can lose to GDI's existing CJK choice.
-      (set-fontset-font nil 'han (font-spec :family "Microsoft YaHei") frame))))
-(add-hook 'after-make-frame-functions #'ws-frame)
-(ws-frame (selected-frame))
+(require 'ws-appearance)
 
 (defun ws-project-root ()
   "Return the closest Git worktree or standalone Zig project."

@@ -33,6 +33,18 @@ Windows 主编辑器。使用原生 GUI 和 Evil，在 Windows Terminal 构建�
 终端里显式指定 `emacs.exe` 可直接运行原生程序。图形客户端启动时仅清除子进程的 `TERM`，
 避免自动化终端传入的 `TERM=dumb` 触发字符界面错误。
 
+## 字体与配色
+
+默认使用 Cascadia Mono 12 磅，中文和全角标点使用等线，缺少字体时分别回退到 Consolas 和微软雅黑。
+在 96 DPI 下，英文宽 9 像素，汉字宽 18 像素，默认行高 24 像素。其他缩放比例下以实际渲染为准。
+
+深蓝灰配色基于内置 Modus Vivendi。底栏用薄荷绿、浅蓝、淡紫和珊瑚色区分 Normal、Insert、Visual 和 Replace。
+文件名后的 `*` 表示有未保存的修改，`RO` 表示只读。
+
+- 临时缩放当前缓冲区用 `M-x text-scale-adjust`，按 `+`、`-` 或 `0` 调整或复位。
+- 长期调整字体或字号时，改 [early-init.el](early-init.el) 的 `ws-font-family` 或 `ws-font-size`。
+  配色和状态栏在 [ws-appearance.el](lisp/ws-appearance.el)。同步 Emacs 组后保存工作并重启服务。
+
 ## 日常使用
 
 - `Alt+P` 打开项目文件。首次访问在空闲时用 fd 建清单，约十秒后再次查询时异步刷新。

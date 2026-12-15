@@ -4,6 +4,23 @@
 (require 'ws-navigation)
 (require 'ws-edit)
 
+(ert-deftest ws-appearance-state-labels ()
+  (with-temp-buffer
+    (cl-letf (((symbol-function 'mode-line-window-selected-p) (lambda () t)))
+      (should (equal (string-trim (ws-mode-line-state)) "EMACS"))
+      (setq-local evil-local-mode t)
+      (let (colors)
+        (dolist (state '(normal insert visual replace))
+          (setq-local evil-state state)
+          (let ((label (ws-mode-line-state)))
+            (should (equal (string-trim label) (upcase (symbol-name state))))
+            (cl-pushnew (plist-get (get-text-property 0 'face label) :background)
+                        colors :test #'equal)))
+        (should-not (memq nil colors))
+        (should (= (length colors) 4))))
+    (cl-letf (((symbol-function 'mode-line-window-selected-p) (lambda () nil)))
+      (should (string-blank-p (ws-mode-line-state))))))
+
 (ert-deftest ws-edit-active-keys ()
   (with-temp-buffer
     (rename-buffer (generate-new-buffer-name "ws test"))

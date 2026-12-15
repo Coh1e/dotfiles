@@ -31,8 +31,10 @@
                    (left-fringe . 9) (right-fringe . 6)
                    (width . 115) (height . 36)))
   (push setting default-frame-alist))
+(defvar ws-font-family "Cascadia Mono" "Preferred code font on Windows.")
+(defvar ws-font-size 12 "Default code size in points.")
 (when (eq system-type 'windows-nt)
-  (push '(font . "Consolas-11") default-frame-alist))
+  (push (cons 'font (format "%s-%s" ws-font-family ws-font-size)) default-frame-alist))
 
 (provide 'early-init)
 ;;; early-init.el ends here
