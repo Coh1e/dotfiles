@@ -26,6 +26,39 @@
         (fg-added "#a2e2b5") (fg-removed "#ffa3ae") (fg-changed "#f4cd8b")))
 (load-theme 'modus-vivendi t)
 
+(defface ws-dired-region
+  '((((type graphic)) :background "#284357" :extend nil)
+    (t :inherit region))
+  "Highlight selected Dired text without hiding directory and link colors."
+  :group 'dired)
+
+(defun ws-dired-highlight-region (start end window overlay)
+  "Preview the rows that Dired's file-based marking will act on.
+Adjust only the overlay, never point, mark or the text copied from the region."
+  (when (and (eq major-mode 'dired-mode) (bound-and-true-p dired-hide-details-mode)
+             (eq dired-mark-region 'file) (< start end)
+             (not (bound-and-true-p rectangle-mark-mode)))
+    (save-excursion
+      (goto-char end)
+      (when (< start (line-beginning-position))
+        ;; As in dired-mark, the first row counts even at EOL.  The last
+        ;; counts only if the region reaches into its file name.
+        (setq end (if (get-text-property (1- end) 'dired-filename)
+                      (line-end-position)
+                    (line-beginning-position)))
+        (goto-char start)
+        (setq start (line-beginning-position)))))
+  (funcall (default-value 'redisplay-highlight-region-function)
+           start end window overlay))
+
+(defun ws-dired-selection ()
+  "Keep directory colors and align compact multi-line selections with marking."
+  (face-remap-set-base 'region 'ws-dired-region)
+  (when (eq redisplay-highlight-region-function
+            (default-value 'redisplay-highlight-region-function))
+    (setq-local redisplay-highlight-region-function #'ws-dired-highlight-region)))
+(add-hook 'dired-mode-hook #'ws-dired-selection)
+
 ;; Match the box to its fill to add vertical space without bevels.
 (dolist (face '(mode-line mode-line-active mode-line-inactive))
   (when (facep face)

@@ -311,9 +311,29 @@
                           (define-keymap "M-p" #'ws-find-file) (current-local-map)))))
       (set-window-buffer win ws-directory-page))))
 
+(defvar-local ws-dired-reopening nil)
+
+(defun ws-dired-before-visit ()
+  "Remember whether a client is reopening an undisplayed Dired buffer."
+  (when (eq major-mode 'dired-mode)
+    (setq ws-dired-reopening
+          (and (region-active-p)
+               (not (get-buffer-window (current-buffer) t))
+               (not (file-remote-p default-directory))))))
+
+(add-hook 'server-visit-hook #'ws-dired-before-visit)
+
 (defun ws-server-directory ()
   "Move a Git directory requested by emacsclient to a project side window.
 Let the server select the frame and retain its original Dired client buffer."
+  ;; Wait until the client has selected this buffer before deactivating
+  ;; its region.  Leave actual Dired marks and other windows alone.
+  (when ws-dired-reopening
+    (setq ws-dired-reopening nil)
+    (when (and (eq major-mode 'dired-mode) (eq (current-buffer) (window-buffer))
+               (region-active-p) (not (active-minibuffer-window))
+               (not (bound-and-true-p isearch-mode)))
+      (let ((deactivate-mark 'dont-save)) (deactivate-mark))))
   (when (and (display-graphic-p) (derived-mode-p 'dired-mode)
              (not buffer-file-name) (stringp dired-directory)
              (not (file-remote-p dired-directory))
