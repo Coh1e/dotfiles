@@ -1,22 +1,33 @@
 ;;; init.el --- Windows workstation -*- lexical-binding: t; -*-
 
-(unless (boundp 'ws-config)
+;;; Commentary:
+
+;; Load the same configuration in a GUI, a daemon or a batch test.
+;; When loaded explicitly with -Q, recover the early settings from the
+;; directory of this file.  Package activation must precede loading Evil.
+;;
+;; Load order:
+;;   my-core       -> my-appearance
+;;   my-navigation -> my-core, Xref
+;;   my-edit       -> my-core, Evil, my-input
+;;
+;; The daemon provides its own server.  An ordinary interactive session
+;; starts a server only when none is running.  Batch tests must never
+;; claim the user's server name.
+
+;;; Code:
+
+(unless (boundp 'my-config)
   (load (expand-file-name "early-init.el" (file-name-directory load-file-name)) nil t))
-(add-to-list 'load-path (expand-file-name "lisp" ws-config))
+(add-to-list 'load-path (expand-file-name "lisp" my-config))
 (require 'package)
 (unless (bound-and-true-p package--initialized) (package-initialize))
-(require 'ws-core)
-(require 'ws-navigation)
-(require 'ws-edit)
-(autoload 'ws-review "ws-review" nil t)
-(autoload 'ws-review-copy-location "ws-review" nil t)
-(autoload 'ws-review-copy-context "ws-review" nil t)
-(global-set-key (kbd "C-S-g") #'ws-review)
-(global-set-key (kbd "C-S-f") #'ws-search)
-(global-set-key (kbd "C-S-e") #'ws-files-panel)
-(global-set-key (kbd "M-b") #'ws-toggle-panel)
-(global-set-key (kbd "M-<left>") #'xref-go-back)
-(global-set-key (kbd "M-<right>") #'xref-go-forward)
+(require 'my-core)
+(require 'my-navigation)
+(require 'my-edit)
+
+;;; Client connections
+
 (unless (or (daemonp) noninteractive)
   (require 'server)
   (unless (server-running-p) (server-start)))

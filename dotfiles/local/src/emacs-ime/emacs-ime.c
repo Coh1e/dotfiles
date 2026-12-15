@@ -99,7 +99,7 @@ __declspec(dllexport) int emacs_module_init(struct emacs_runtime *rt) {
     emacs_env *env = rt->get_environment(rt);
     if (env->size < (ptrdiff_t)sizeof(*env)) return 2;
     emacs_value args[] = {
-        env->intern(env, "ws-ime-control"),
+        env->intern(env, "my-ime-control"),
         env->make_function(env, 1, 2, change_mode,
             "Return the previous mode (zh or en) for focused Chinese HWND.\n"
             "Optionally set MODE to zh or en.  Return nil on mismatch or failure.\n\n"

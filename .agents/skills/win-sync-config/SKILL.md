@@ -26,7 +26,7 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 | Fastfetch | `dotfiles/fastfetch` | `%XDG_CONFIG_HOME%\fastfetch` | `config.jsonc` |
 | Preview | `dotfiles/local/bin` | `%USERPROFILE%\.local\bin` | `*.cmd` |
 | Code | `dotfiles/vscode/User` | `%APPDATA%\Code\User` | `settings.json`、`keybindings.json` |
-| Emacs | `dotfiles/emacs` | `%XDG_CONFIG_HOME%\emacs` | `early-init.el`、`init.el`、`lisp/ws-*.el`（小写字母与连字符） |
+| Emacs | `dotfiles/emacs` | `%XDG_CONFIG_HOME%\emacs` | `early-init.el`、`init.el`、`lisp/my-*.el`（小写字母与连字符） |
 
 仓库根的 `.agents/` 不参与。校验技能入口的 name 与目录名一致。
 检查隐藏文件和忽略项，排除本机状态、凭据、编译产物和缓存。入口损坏、配套文件归属不明或规则变化导致失配时暂停该项，不能推断为删除。

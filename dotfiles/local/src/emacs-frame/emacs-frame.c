@@ -58,14 +58,14 @@ __declspec(dllexport) int emacs_module_init(struct emacs_runtime *runtime)
         return 2;
     emacs_value fn = env->intern(env, "fset");
     emacs_value pair[] = {
-        env->intern(env, "ws-frame-precision"),
+        env->intern(env, "my-frame-precision"),
         env->make_function(env, 1, 1, precision,
                            "Request or release 1 ms timing. Return current state.", NULL)
     };
     env->funcall(env, fn, 2, pair);
     if (env->non_local_exit_check(env) != emacs_funcall_exit_return)
         return 3;
-    pair[0] = env->intern(env, "ws-frame-delay");
+    pair[0] = env->intern(env, "my-frame-delay");
     pair[1] = env->make_function(env, 0, 0, delay,
                                  "Return microseconds to the next update or nil.", NULL);
     env->funcall(env, fn, 2, pair);

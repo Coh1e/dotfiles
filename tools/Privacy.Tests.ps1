@@ -89,15 +89,52 @@ try {
                          'dotfiles/local/src/emacs-launch') {
         New-Item -ItemType Directory -Path $subdir | Out-Null
     }
-    $sources = 'dotfiles/emacs/early-init.el','dotfiles/emacs/init.el','dotfiles/emacs/lisp/ws-input.el',
-        'dotfiles/emacs/CHEATSHEET.html','tests/emacs/ws-input-tests.el','dotfiles/local/src/emacs-ime/emacs-ime.c',
+    $sources = 'dotfiles/emacs/early-init.el','dotfiles/emacs/init.el','dotfiles/emacs/lisp/my-edit.el',
+        'dotfiles/emacs/CHEATSHEET.html','tests/emacs/my-config-tests.el','dotfiles/local/src/emacs-ime/emacs-ime.c',
         'dotfiles/local/src/emacs-frame/emacs-frame.c','dotfiles/local/src/emacs-launch/emacs-launch.c'
     foreach ($file in $sources) { Set-Content -LiteralPath $file -Value $good }
     Assert-Scan 'Emacs sources' 0 Worktree
+    Run-Git add @sources
+    Assert-Scan 'staged Emacs sources' 0 Index
+    Run-Git rm -q --cached @sources
     Set-Content dotfiles/emacs/init.el $address
     Assert-Scan 'private Emacs configuration' 1 Worktree
     foreach ($file in $sources) { Remove-Item -LiteralPath $file }
-    foreach ($file in 'other.el','dotfiles/emacs/custom.el','dotfiles/emacs/lisp/ws-test.elc','dotfiles/local/src/emacs-ime/emacs-ime.dll',
+
+    # Simulate the filename migration only in the disposable copy.
+    $fixtureScanner = Get-Content tools/Test-Privacy.ps1 -Raw
+    foreach ($case in @(
+        @('dotfiles/emacs/lisp/ws-edit.el', $good, 0),
+        @('tests/emacs/ws-config-tests.el', $good, 0),
+        @('dotfiles/emacs/lisp/ws-edit.el', $address, 1),
+        @('dotfiles/emacs/lisp/ws-unlisted.el', $good, 1)
+    )) {
+        $file, $content, $expected = $case
+        Set-Content -LiteralPath $file -Value $content
+        Run-Git add $file
+        $tree = git write-tree
+        if ($LASTEXITCODE) { throw 'fixture tree failed' }
+        $snapshot = git commit-tree $tree -p HEAD -m previous
+        if ($LASTEXITCODE -or $snapshot -cnotmatch '^[0-9a-f]{40}$') { throw 'fixture snapshot failed' }
+        Run-Git tag "previous-$snapshot" $snapshot
+        $env:GITHUB_REF = "refs/tags/previous-$snapshot"
+        try {
+            if (!$expected) {
+                Assert-Scan 'retired name on disk' 1 Worktree
+                Assert-Scan 'retired name in index' 1 Index
+                Assert-Scan 'retired name outside known snapshots' 1 History
+            }
+            $fixtureScanner.Replace('9042c358bf44927f8b7be04989d406d15a73c85c', $snapshot) |
+                Set-Content tools/Test-Privacy.ps1 -NoNewline
+            Assert-Scan 'known snapshot still checks names and contents' $expected History
+        } finally {
+            Remove-Item Env:GITHUB_REF
+            Set-Content tools/Test-Privacy.ps1 $fixtureScanner -NoNewline
+        }
+        Run-Git rm -q --cached $file
+        Remove-Item -LiteralPath $file
+    }
+    foreach ($file in 'other.el','dotfiles/emacs/custom.el','dotfiles/emacs/lisp/my-test.elc','dotfiles/local/src/emacs-ime/emacs-ime.dll',
                       'dotfiles/local/src/emacs-frame/emacs-frame.dll','dotfiles/local/src/emacs-frame/other.c',
                       'dotfiles/local/src/emacs-launch/emacs.exe','dotfiles/local/src/emacs-launch/emacs.com',
                       'dotfiles/local/src/emacs-launch/other.c') {

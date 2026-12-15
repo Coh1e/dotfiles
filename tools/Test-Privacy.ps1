@@ -14,6 +14,12 @@ $seen = [Collections.Generic.HashSet[string]]::new()
 $limit = 1MB
 # Audited legacy history (34 commits). Never derive this from a moving ref.
 $baseline = 'f45e6ba1032669aca6dc00db473428135f7c90c8'
+# Only these snapshots used the previous Emacs filenames. Their blobs are still checked.
+$oldEmacsCommits = @(
+    '9042c358bf44927f8b7be04989d406d15a73c85c'
+    'e8ef36f04a1df9502b4de9218f3c0c043b98bfcf'
+    '51ccf7e2ec38e01cc73405c10457ed41c85c373b'
+)
 $script:location = 'input'
 $script:reason = 'incomplete check'
 
@@ -66,12 +72,15 @@ function Check-Text([string]$Value) {
     }
 }
 
-function Check-Name([string]$Name) {
+function Check-Name([string]$Name, [bool]$OldEmacsSnapshot = $false) {
     Check-Text $Name
     if ($Name -match '[\r\n\t\\]|(?:^|/)(?:\.env|\.local|\.ssh|\.aws|\.vscode|\.idea|logs?|backups?|reports?|diagnostics?|private|runtime|snapshots?|temp|secrets?|credentials?|exports?|screenshots?|dumps?)(?:[./_-]|$)|\.(?:local|log|reg|bak|dmp|pem|key|pfx|zip|csv|tsv|db|png|jpe?g|pdf)\.|(?:^|/)(?:id_rsa|id_ed25519|known_hosts|authorized_keys)\b') {
         Deny 'private filename'
     }
-    if ($Name -cnotmatch '^(?:\.gitignore|\.gitattributes|\.agents/skills/win-manage-pkg/shim\.c|tests/emacs/ws-[a-z-]+-tests\.el|dotfiles/(?:(?:vscode|emacs)/CHEATSHEET\.html|emacs/(?:(?:early-)?init|lisp/ws-[a-z-]+)\.el|clink/(?:clink_settings|start\.cmd|scripts/[^/]+\.lua)|fastfetch/config\.jsonc|local/(?:bin/[^/]+\.cmd|src/(?:im-select/im-select|emacs-ime/emacs-ime|emacs-frame/emacs-frame|emacs-launch/emacs-launch)\.c))|\.githooks/(?:pre-commit|pre-merge-commit|commit-msg|pre-push)|LICENSE|.+\.(?:md|ps1|psm1|psd1|yml|yaml|json|sh|txt))$') {
+    if ($OldEmacsSnapshot -and $Name -cmatch '^(?:dotfiles/emacs/lisp/ws-(?:appearance|core|edit|input|navigation|review)\.el|tests/emacs/ws-(?:config|input|review)-tests\.el)$') {
+        return
+    }
+    if ($Name -cnotmatch '^(?:\.gitignore|\.gitattributes|\.agents/skills/win-manage-pkg/shim\.c|tests/emacs/my-[a-z-]+-tests\.el|dotfiles/(?:(?:vscode|emacs)/CHEATSHEET\.html|emacs/(?:(?:early-)?init|lisp/my-[a-z-]+)\.el|clink/(?:clink_settings|start\.cmd|scripts/[^/]+\.lua)|fastfetch/config\.jsonc|local/(?:bin/[^/]+\.cmd|src/(?:im-select/im-select|emacs-ime/emacs-ime|emacs-frame/emacs-frame|emacs-launch/emacs-launch)\.c))|\.githooks/(?:pre-commit|pre-merge-commit|commit-msg|pre-push)|LICENSE|.+\.(?:md|ps1|psm1|psd1|yml|yaml|json|sh|txt))$') {
         Deny 'unreviewed file type'
     }
 }
@@ -83,7 +92,7 @@ function Check-Local([string]$File) {
     Check-Text ($utf8.GetString([IO.File]::ReadAllBytes($item.FullName)))
 }
 
-function Check-Entries([string]$Entries, [string]$Label) {
+function Check-Entries([string]$Entries, [string]$Label, [bool]$OldEmacsSnapshot = $false) {
     $i = 0
     foreach ($row in $Entries.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)) {
         $i++
@@ -92,7 +101,7 @@ function Check-Entries([string]$Entries, [string]$Label) {
             Deny 'link, submodule or unresolved entry'
         }
         $id, $name = $Matches[1], $Matches[2]
-        Check-Name $name
+        Check-Name $name $OldEmacsSnapshot
         if ($seen.Add($id)) {
             if ([long](Read-Git cat-file -s $id) -gt $limit) { Deny 'oversized blob' }
             Check-Text (Read-Git cat-file blob $id)
@@ -128,7 +137,7 @@ function Check-History([string]$Tip) {
         $label = $id.Substring(0, 10)
         $script:location = "$label metadata"
         Check-Metadata (Read-Git cat-file commit $id)
-        Check-Entries (Read-Git ls-tree -rz $id) $label
+        Check-Entries (Read-Git ls-tree -rz $id) $label ($oldEmacsCommits -ccontains $id)
     }
 }
 
