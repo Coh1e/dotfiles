@@ -27,7 +27,7 @@
 
 1. 请 Agent 检查基础环境，确认目录和命令优先级后初始化。再检查已装软件和 PATH，只补缺失项。
 2. 终端使用 `clink fzf fd zoxide fastfetch ripgrep`，[文件预览](dotfiles/local/bin/README.md)使用 `bat chafa`，压缩包可加 `7zip`。按需安装 `gh lazygit pi-coding-agent`。
-3. 安装稳定版 VS Code 和 `vscodevim.vim`。中文环境用微软五笔，按说明用 MinGW GCC [编译 im-select](dotfiles/local/src/im-select/README.md)。
+3. 安装稳定版 VS Code 和 `vscodevim.vim`。[Zig 开发](dotfiles/vscode/README.md#zig)按需安装 Zig、ZLS 和 `ziglang.vscode-zig`。中文环境用微软五笔，按说明用 MinGW GCC [编译 im-select](dotfiles/local/src/im-select/README.md)。
 4. 同步配置，设置[终端入口](#终端入口)，重开终端并按[同步验收](.agents/skills/win-sync-config/SKILL.md#验收)复查。
 
 [Clink](dotfiles/clink/README.md) · [Fastfetch](dotfiles/fastfetch/README.md) · [VS Code](dotfiles/vscode/README.md) · [快捷键速查表](dotfiles/vscode/CHEATSHEET.html) · [个人技能](dotfiles/agents/README.md)

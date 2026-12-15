@@ -44,10 +44,16 @@ int main(void) {
        its child see the default; the parent shell is untouched. */
     if (!GetEnvironmentVariableW(ADD_PKG_CONFIG_VAR, NULL, 0)) {
         const WCHAR *suffix = L"\\" ADD_PKG_CONFIG_DIR;
+#ifdef ADD_PKG_USE_CACHE
+        DWORD len = GetEnvironmentVariableW(L"XDG_CACHE_HOME", path, 32768);
+        const WCHAR *fallback = L"\\" L".cache" L"\\" ADD_PKG_CONFIG_DIR;
+#else
         DWORD len = GetEnvironmentVariableW(L"XDG_CONFIG_HOME", path, 32768);
+        const WCHAR *fallback = L"\\" L".config" L"\\" ADD_PKG_CONFIG_DIR;
+#endif
         if (!len) {
             len = GetEnvironmentVariableW(L"USERPROFILE", path, 32768);
-            suffix = L"\\" L".config" L"\\" ADD_PKG_CONFIG_DIR;
+            suffix = fallback;
         }
         if (!len || len + wcslen(suffix) >= 32768)
             return failure("config directory", ERROR_BAD_PATHNAME);

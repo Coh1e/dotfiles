@@ -78,6 +78,13 @@
   "editor.minimap.enabled": false,
   "workbench.layoutControl.enabled": false,
   "editor.formatOnSave": false,
+  "zig.path": "zig",
+  "zig.zls.path": "zls",
+  "zig.zls.enabled": "on",
+  "zig.buildOnSaveProvider": "off",
+  "[zig]": {
+    "editor.formatOnSave": false
+  },
   "window.menuBarVisibility": "toggle",
   "chat.disableAIFeatures": true,
   "workbench.sideBar.location": "right",

@@ -30,6 +30,23 @@ Ctrl+Insert 复制。如需另配，常用操作沿用 Ctrl 的字母换成 Alt�
    Windows Terminal。比如正在读 `repo\src\main.cpp`，起点是 `repo\src`。
    打开的是 wt 的默认配置档。没有保存到磁盘的文件、虚拟文档和远程窗口不触发这两个绑定。
 
+## Zig
+
+用 `$win-manage-pkg` 安装同一发布系列的 [Zig](https://ziglang.org/download/) 和 [ZLS](https://zigtools.org/zls/install/)。
+Windows 下将 Zig 完整解压到 `~/.local/opt/zig`，在 `~/.local/bin` 放入转发到该目录的 [Zig 入口](../../.agents/skills/win-manage-pkg/SKILL.md)和独立的 `zls.exe`。
+入口默认使用 `$XDG_CACHE_HOME/zig` 作为全局缓存，调用者可通过 `ZIG_GLOBAL_CACHE_DIR` 覆盖。
+同步 Code 组的 `settings.json` 后，安装 [Zig Language](https://marketplace.visualstudio.com/items?itemName=ziglang.vscode-zig)。
+扩展通过 PATH 查找 `zig` 和 `zls`。保存时不自动格式化或构建，手动补全用 `Ctrl+Space`。
+
+在新终端用 `zig version`、`zig env` 和 `zls --version` 核对版本、编译器和标准库路径。
+在仓库外的空目录运行 `zig init`、`zig build run`、`zig build test` 和 `zig fmt --check src`。
+用 VS Code 打开该目录，检查 `F12` 跳转、`Shift+F12` 查引用和错误诊断。
+外部工具改动文件后，若诊断未刷新，可重启 ZLS，再以终端构建结果为准。
+
+在 Windows 上用 GDB 调试独立的 Zig 文件时，需要把源码位置写成 GDB 能读取的 DWARF 格式。
+例如在 PowerShell 里运行 `zig build-exe main.zig -O Debug -fllvm -gdwarf32 -fno-strip`，再运行 `gdb ./main.exe`。
+在可执行的源码行设断点，用 `run`、`next`、`print` 验证断点、单步和局部变量。
+
 ## 为什么保留一行状态栏
 
 Vim 的模式、`/` 搜索和 `:` 命令需要即时反馈，专注模式也显示状态栏。

@@ -43,6 +43,13 @@ if ($LASTEXITCODE) { throw 'bat shim build failed' }
 
 优先用已有 C 编译器。缺失时按上面的来源和校验规则获取匹配架构的 [TinyCC](https://bellard.org/tcc/)，完整解压到缓存，保留头文件和库，用其 tcc.exe 传入相同的宏、源文件和输出参数。先用临时样本验证。无需全局安装。
 
+Zig 的入口在子进程中设置缓存目录。编译时加 `-DADD_PKG_USE_CACHE`，让同一套参数改用 `$XDG_CACHE_HOME` 和 `~/.cache`，保留调用者已有的 `ZIG_GLOBAL_CACHE_DIR`。
+
+```powershell
+gcc -Os -s '-DADD_PKG_TARGET=L"../opt/zig/zig.exe"' -DADD_PKG_USE_CACHE '-DADD_PKG_CONFIG_VAR=L"ZIG_GLOBAL_CACHE_DIR"' '-DADD_PKG_CONFIG_DIR=L"zig"' ./shim.c -o "$stage/zig.exe"
+if ($LASTEXITCODE) { throw 'zig shim build failed' }
+```
+
 部署前确认真实目标位于预期软件目录内，不能指向 shim 自身、另一层 shim 或脚本。批处理入口保留原脚本的启动逻辑。若链接器不支持中文输出路径，先在纯 ASCII 临时路径编译。用同构目录测试参数、工作目录、标准流和退出码，再放入用户 bin。更新后目标相对路径不变就复用入口。
 
 ## 从 Scoop 迁移
