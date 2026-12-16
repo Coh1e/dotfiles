@@ -13,6 +13,8 @@ description: 在 Windows 上安装、更新、卸载便携软件和命令行工�
 
 - 单文件工具直接放 `~/.local/bin`，例如 `rg.exe`。需要 DLL、资源或其他程序时保留完整目录 `~/.local/opt/<软件名>`，只把需要的命令入口放进 `bin`。固定目录，不建版本树。
 - 每次批量更新扫描这两处，不维护软件清单。用文件元数据、目录结构和上游发布物识别，只对可信工具运行版本命令。
+- 按[入口取舍](../../../dotfiles/local/bin/README.md#入口取舍)保持 bin 单层。只为直接调用或构建需要的程序提供入口，更新不能把软件目录中的每个 exe 都映射出来。WinLibs 按[保留项和构建验收](../../../dotfiles/local/bin/README.md#winlibs)复查。系统重名时改入口名，例如 `gsort.exe` 直达 Git 的 `sort.exe`，不改 Shell PATH。
+- 遵循 [shim 优先规则](../../../AGENTS.md#选择操作)。独立程序保留原入口，转发和别名优先编译成可执行文件。需要当前 Shell 状态的目录跳转和交互补全留在 Shell。启动文件仅加载会话所需配置。
 - 识别 [shim.c](shim.c) 的 UTF-16LE 标记 `add-pkg:v1:` 和旧标记 `aipkg:v1:`，读取其后以空字符结尾的相对路径。核实真实目标归属后按软件去重。保留可用的旧入口。
 - 基础目录和用户 PATH 交给 `win-setup-env`。在对应 XDG 目录下按应用分放数据，保留原有配置。专用变量只在应用进程中设置，不把工具链目录加入持久 PATH。
 
@@ -32,6 +34,14 @@ description: 在 Windows 上安装、更新、卸载便携软件和命令行工�
 $stage = New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
 gcc -Os -s '-DADD_PKG_TARGET=L"../opt/git/cmd/git.exe"' ./shim.c -o "$stage/git.exe"
 if ($LASTEXITCODE) { throw 'shim build failed' }
+```
+
+需要固定启动参数时，用 `ADD_PKG_ARGS` 传入编译时常量。常量按 Windows 命令行规则自行引用，不包含首尾空格。shim 直接创建进程，按原样保留调用者的引号和空参数。例如 [Send2Trash](../../../dotfiles/local/bin/README.md#send2trash-和-trash) 的两个入口可复用同一个编译结果。
+
+```powershell
+gcc -Os -s '-DADD_PKG_TARGET=L"../opt/send2trash/python.exe"' '-DADD_PKG_ARGS=L"-B -m send2trash"' ./shim.c -o "$stage/send2trash.exe"
+if ($LASTEXITCODE) { throw 'shim build failed' }
+Copy-Item -LiteralPath "$stage/send2trash.exe" -Destination "$stage/trash.exe" -ErrorAction Stop
 ```
 
 单文件工具需要专用配置变量时也可用 shim。例如将 bat 原程序放在 `~/.local/opt/bat/bat.exe`，用下面的入口临时设置 `BAT_CONFIG_DIR`。优先保留调用者显式指定的目录，否则使用 `$XDG_CONFIG_HOME/bat`，未设置时回退到 `~/.config/bat`。更新时替换原程序，保留入口，用 `bat --config-dir` 复查。

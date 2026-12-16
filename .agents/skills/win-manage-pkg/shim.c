@@ -10,6 +10,12 @@
 /* Keep an identifiable target in the binary for directory scans. */
 #define SHIM_MARKER L"add-pkg:v1:"
 static const WCHAR record[] = SHIM_MARKER ADD_PKG_TARGET;
+/* Close the executable quote, then prepend any fixed, build-time arguments. */
+static const WCHAR after_exe[] = L"\""
+#ifdef ADD_PKG_ARGS
+    L" " ADD_PKG_ARGS
+#endif
+    ;
 static WCHAR path[32768], target[32768], command[32768];
 
 static BOOL WINAPI on_control(DWORD event) {
@@ -64,19 +70,20 @@ int main(void) {
     }
 #endif
 
-    /* Replace argv[0] only. Preserve the caller's quoting and empty arguments. */
+    /* Preserve the caller's quoting and empty arguments verbatim. */
     tail = GetCommandLineW();
     while (*tail) {
         if (*tail == L'"') quoted = !quoted;
         if (!quoted && (*tail == L' ' || *tail == L'\t')) break;
         ++tail;
     }
-    if (n + 2 + wcslen(tail) >= 32768)
+    const size_t prefix = 1 + n + wcslen(after_exe);
+    if (prefix + wcslen(tail) >= 32768)
         return failure("command too long", ERROR_FILENAME_EXCED_RANGE);
     command[0] = L'"';
     wcscpy(command + 1, target);
-    command[n + 1] = L'"';
-    wcscpy(command + n + 2, tail);
+    wcscpy(command + n + 1, after_exe);
+    wcscpy(command + prefix, tail);
     si.cb = sizeof(si);
     SetConsoleCtrlHandler(on_control, TRUE);
     if (!CreateProcessW(target, command, NULL, NULL, TRUE, 0, NULL, NULL, &si, &child))
