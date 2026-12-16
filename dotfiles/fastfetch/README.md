@@ -22,4 +22,4 @@ fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"
 fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"
 ```
 
-不想要欢迎信息：注释掉 `clink/start.cmd` 里那两行 `rem fastfetch` 即可，别的地方不再调用它。
+要关闭欢迎信息，在 [start.cmd](../clink/start.cmd) 的 `fastfetch --config` 行首加 `rem `，同步 Clink 后新开终端。

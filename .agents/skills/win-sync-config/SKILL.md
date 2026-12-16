@@ -97,7 +97,7 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 报告已同步、原本一致、被覆盖或删除的本机改动、备份位置、受阻项和未验项。按涉及范围检查实际行为。
 
 - Agents 核对每个入口与资源，在新 Codex 会话输入 `$` 验证个人技能；仓库级技能在本项目验证。
-- Clink 在新 CMD + Clink 核对灰色路径、绿色提示符及 Ctrl+T、Ctrl+R、Alt+C 的预览、历史和中文显示。
+- Clink 在新 CMD + Clink 核对灰色路径、绿色提示符及 Ctrl+T、Ctrl+R、Alt+C 的预览、历史和中文显示。按[操作验收](../../../dotfiles/clink/README.md#验收)确认 Ctrl+T 中 Alt+D 和 Alt+Z 清空勾选、只插入目录。比较普通 CMD 和 Clink 的 `where sort gsort`，检查 `fd -tf | gsort`。命令入口由软件管理维护，Zsh 配置仅在 Linux 和 macOS 加载。
 - Preview 用 `where.exe preview.cmd` 确认首项，检查文件与目录预览。
 - Fastfetch 在 CMD 运行 `fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"`，应正常显示并退出 0。
 - Code 读取两份 JSON，核对已有状态目录、`code --list-extensions`、输入法命令。
