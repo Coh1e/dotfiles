@@ -1,8 +1,16 @@
 # workstation
 
-这里存放我的工作环境配置和工具。部分 VS Code 配置和个人 Agent 技能可以跨平台复用，装机和日常维护流程目前面向 Windows。
+这里存放我的工作环境配置和工具。终端文件操作、部分 VS Code 配置和个人 Agent 技能可以跨平台复用，装机和日常维护流程目前面向 Windows。
 
-在 Windows 上，我用 CMD + Clink 找文件，主编辑器是 [Emacs](dotfiles/emacs/README.md)，在 Windows Terminal 里构建和调试。资源管理器里按 `Ctrl+L` 输入 `emacs`，或直接在终端输入 `emacs`，都能打开当前目录。
+在 Windows 上，我用 CMD + Clink + Terminal 作为主要操作界面，主编辑器是 [Emacs](dotfiles/emacs/README.md)，在 Windows Terminal 里构建和调试。资源管理器里按 `Ctrl+L` 输入 `emacs`，或直接在终端输入 `emacs`，都能打开当前目录。
+
+## 终端文件管理
+
+[Windows 的 CMD + Clink](dotfiles/clink/README.md) 和 [Linux、macOS 的 Zsh](dotfiles/zsh/README.md) 共用按键。用 `z`、`zi` 跳常访目录，`Alt+C` 进入子目录。输入命令后按 `Ctrl+T` 插入路径，`Tab` 多选。在选择框里按 `Alt+D` 切到子目录，`Alt+Z` 切到常访目录。
+
+用 [GNU coreutils](dotfiles/local/bin/README.md#gnu-coreutils) 复制和移动，用 [F2](dotfiles/local/bin/README.md#f2) 预演批量改名，用 [trash](dotfiles/local/bin/README.md#send2trash-和-trash) 送入回收站。见 [操作示例和验收](dotfiles/clink/README.md#文件操作)。
+
+Windows 的 `~/.local/bin` 只放一层入口。CMD 中用 `gsort` 做 GNU 排序，`sort` 保留系统行为。装机或更新工具链前先看[入口取舍](dotfiles/local/bin/README.md#入口取舍)和 [WinLibs 保留项](dotfiles/local/bin/README.md#winlibs)。
 
 ## 日常使用
 
@@ -28,7 +36,7 @@
 准备 Windows 10/11、PowerShell 7.3+、Git 和 Windows Terminal。在检出目录执行一次 `git config --local core.hooksPath .githooks` 启用[隐私检查](AGENTS.md#隐私与提交)。
 
 1. 请 Agent 检查基础环境，确认目录和命令优先级后初始化。再检查已装软件和 PATH，只补缺失项。
-2. 终端使用 `clink fzf fd zoxide fastfetch ripgrep`，[文件预览](dotfiles/local/bin/README.md)使用 `bat chafa`，压缩包可加 `7zip`。按需安装 `gh lazygit pi-coding-agent`。
+2. 终端使用 `clink fzf fd zoxide fastfetch ripgrep`，fzf 需 0.64+。按[命令入口说明](dotfiles/local/bin/README.md)配置 Git 的 GNU 工具、F2 和 Send2Trash。[文件预览](dotfiles/local/bin/README.md#previewcmd)使用 `bat chafa`，压缩包可加 `7zip`。按需安装 `gh lazygit pi-coding-agent`。
 3. 按 [Windows Emacs 维护手册](dotfiles/emacs/MAINTENANCE.md) 安装编辑器和依赖，用 MinGW GCC 构建[启动器](dotfiles/local/src/emacs-launch/emacs-launch.c)、[输入法模块](dotfiles/local/src/emacs-ime/emacs-ime.c)和可选的[滚动计时模块](dotfiles/local/src/emacs-frame/emacs-frame.c)。Zig 开发按需安装匹配的 Zig 和 ZLS。
 4. 同步配置，设置[终端入口](#终端入口)，重开终端并按[同步验收](.agents/skills/win-sync-config/SKILL.md#验收)复查。
 

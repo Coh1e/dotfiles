@@ -3,4 +3,5 @@
 *.bat text eol=crlf
 *.lua text eol=lf
 *.el text eol=lf
+dotfiles/zsh/*.sh text eol=lf
 .githooks/* text eol=lf
