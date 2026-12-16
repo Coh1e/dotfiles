@@ -235,10 +235,26 @@
           (should (= 1 (window-start)))
           (should (zerop partial)))))))
 
-(ert-deftest my-special-buffers-use-native-commands ()
+(ert-deftest my-global-evil-collection ()
+  (should evil-mode)
+  (should-not evil-collection-setup-minibuffer)
+  (require 'help-mode)
+  (with-temp-buffer
+    (dolist (mode '(help-mode messages-buffer-mode Buffer-menu-mode))
+      (funcall mode)
+      (should (evil-normal-state-p))
+      (should (eq (key-binding "j") #'evil-next-line))
+      (should (eq (key-binding "q") #'quit-window)))
+    (dired-mode default-directory)
+    (should (evil-normal-state-p))
+    (should (eq (key-binding "j") #'dired-next-line))
+    (should (eq (key-binding "gr") #'revert-buffer))))
+
+(ert-deftest my-special-buffers-keep-quit ()
   (with-temp-buffer
     (special-mode)
-    (should-not (bound-and-true-p evil-local-mode))
+    (should (evil-normal-state-p))
+    (should (eq (key-binding "j") #'evil-next-line))
     (should (eq (key-binding (kbd "q")) #'quit-window))))
 
 (ert-deftest my-huge-lines-use-plain-view ()

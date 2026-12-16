@@ -24,7 +24,14 @@
 (unless (bound-and-true-p package--initialized) (package-initialize))
 (require 'my-core)
 (require 'my-navigation)
+;; my-edit loads Evil, so select the integration before requiring it.
+(setq evil-want-integration t
+      evil-want-keybinding nil
+      evil-collection-setup-minibuffer nil)
 (require 'my-edit)
+(require 'evil-collection)
+(evil-mode 1)
+(evil-collection-init)
 
 ;;; Client connections
 

@@ -75,7 +75,7 @@ flowchart LR
     R -->|Esc| B
 ```
 
-图中是代码缓冲区的常用路径。Normal 用于移动和发命令，Visual 用于选择，Insert 和 Replace 用于输入。要用原生键位，从 Normal 按 `C-z`，底栏显示 **EMACS** 后再操作。Dired 直接使用自己的按键。
+图中是代码缓冲区的常用路径。Normal 用于移动和发命令，Visual 用于选择，Insert 和 Replace 用于输入。全局启用 Evil，evil-collection 为 Dired、帮助、消息和缓冲区列表等界面提供键位。按 `C-z` 切换到 **EMACS** 使用原生键位，再按一次返回。迷你缓冲区保留原生输入。
 
 微软五笔在 Insert 和 Replace 之间沿用当前选择。回到 Normal 时请求切英，再次进入输入状态时恢复该缓冲区记住的选择。搜索和输入框单独处理。用 `M-x my-input-current` 检查后端，失焦或布局不支持时可显示 `unavailable`。用 `M-x my-input-mode` 切换自动管理。
 
@@ -143,7 +143,7 @@ flowchart LR
 | 原生导航 | `M-.` 定义，`M-,` 返回，`M-?` 引用，`C-M-a` / `C-M-e` 函数首尾 |
 | 缓冲区 | `C-x b` 切换，`C-x k` 关闭，`C-x C-j` 查看所在目录 |
 | 分屏 | `C-x 2` 上下，`C-x 3` 左右，`C-x o` 切换，`C-x 0` 关闭当前，`C-x 1` 只留当前 |
-| Dired | `RET` 打开，`o` 另一分屏，`^` 上级，`i` 插入子目录，`g` 刷新，`q` 退出 |
+| Dired Normal | `j/k` 下移/上移，`RET` 打开，`-` 上级，`I` 插入子目录，`gr` 刷新，`q` 退出 |
 | Dired 标记 | `m` 标记，`u` 取消，`U` 清空 |
 | 帮助 | `M-x` 执行命令，`C-h k` 查键，`C-h f` 查函数，`C-h v` 查变量，`C-g` 取消 |
 

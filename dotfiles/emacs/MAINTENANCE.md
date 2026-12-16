@@ -24,7 +24,7 @@
 
 1. 程序放在 `~/.local/opt/emacs`。按[入口取舍](../local/bin/README.md#emacs)仅为 `emacs.exe` 和 `emacsclient.exe` 保留通用 shim。按下文构建日常使用的两个启动器。图形启动器直接调用安装目录中的 `emacsclientw.exe`，无需给它或 `runemacs.exe` 另建 shim。
 2. 在独立配置中用 package.el 安装已验签的 GNU 和 NonGNU ELPA 包。目标为 `$XDG_DATA_HOME/emacs/elpa`。
-   安装 evil、goto-chg、diff-hl、vlf、zig-mode、lua-mode、powershell 及 zig-mode 的依赖 reformatter。
+   安装 evil、evil-collection、goto-chg、diff-hl、vlf、zig-mode、lua-mode、powershell 及 zig-mode 的依赖 reformatter。
    在本机批准的包版本上运行 `M-x package-quickstart-refresh`，安装或更新后重新生成。启动时不联网下载。
 3. 从 [tree-sitter-langs](https://github.com/emacs-tree-sitter/tree-sitter-langs/releases) 核验 Windows x64 语法包，
    将匹配语言的 DLL 放到 `$XDG_DATA_HOME/emacs/tree-sitter/libtree-sitter-语言.dll`。例如检查 `(treesit-ready-p 'c t)`。
