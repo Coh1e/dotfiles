@@ -25,7 +25,6 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 | Clink | `dotfiles/clink` | `%XDG_CONFIG_HOME%\clink` | `start.cmd`、`clink_settings`、`scripts/*.lua` |
 | Fastfetch | `dotfiles/fastfetch` | `%XDG_CONFIG_HOME%\fastfetch` | `config.jsonc` |
 | Preview | `dotfiles/local/bin` | `%USERPROFILE%\.local\bin` | `*.cmd` |
-| Code | `dotfiles/vscode/User` | `%APPDATA%\Code\User` | `settings.json`、`keybindings.json` |
 | Emacs | `dotfiles/emacs` | `%XDG_CONFIG_HOME%\emacs` | `early-init.el`、`init.el`、`lisp/my-*.el`（小写字母与连字符） |
 
 仓库根的 `.agents/` 不参与。校验技能入口的 name 与目录名一致。
@@ -36,15 +35,6 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 仅同步表内 UTF-8 源文件。检查入口与模块可加载，逐个核对内容哈希；测试和说明不部署。
 包、编译缓存、历史、服务文件、动态模块和启动器不入登记。终端入口 emacs.com、资源管理器入口 emacs-open.exe、输入法和滚动计时模块按 [Emacs 维护手册](../../../dotfiles/emacs/MAINTENANCE.md) 单独构建和验收。
 运行中的 Emacs 先保存用户工作，重启后使用新配置，不能强制结束进程。
-
-### Code 路径
-
-仅在内存中替换settings.json 模板的占位符，保留其余字节和换行。用 JSON 字符串转义插入值，不回写仓库。
-
-- settings.json 中两处 `{{IM_SELECT}}` 取当前用户 .local/bin/im-select.exe 的绝对路径。路径含空格时先核实可用的无空格路径，否则暂停该项。
-- keybindings.json 按原始字节复制。HTML 速查表仅在仓库中阅读，不部署。
-
-替换次数不符、占位符残留或 JSON 无效时停止该项。比较、暂存、登记和验收均以生成后的 UTF-8 无 BOM 字节为准。写入前重新生成并核对，恢复时直接使用备份。
 
 ## 本机记录
 
@@ -100,6 +90,4 @@ description: 在 workstation 仓库检查差异、同步受管配置、备份或
 - Clink 在新 CMD + Clink 核对灰色路径、绿色提示符及 Ctrl+T、Ctrl+R、Alt+C 的预览、历史和中文显示。按[操作验收](../../../dotfiles/clink/README.md#验收)确认 Ctrl+T 中 Alt+D 和 Alt+Z 清空勾选、只插入目录。比较普通 CMD 和 Clink 的 `where sort gsort`，检查 `fd -tf | gsort`。命令入口由软件管理维护，Zsh 配置仅在 Linux 和 macOS 加载。
 - Preview 用 `where.exe preview.cmd` 确认首项，检查文件与目录预览。
 - Fastfetch 在 CMD 运行 `fastfetch --config "%XDG_CONFIG_HOME%\fastfetch\config.jsonc"`，应正常显示并退出 0。
-- Code 读取两份 JSON，核对已有状态目录、`code --list-extensions`、输入法命令。
-  重开验证 Vim、外部终端、微软五笔 Insert 和 Replace 退出切英与再次进入恢复。
 - Emacs 检查启动无错误、资源管理器 Ctrl+L 和 Windows Terminal 的 emacs 命令、客户端复用、普通 Dired 缓冲区、my-terminal 的起始目录、原生与 Evil 键位、当前文件搜索、行标记、五笔切换、滚动计时释放、定义跳转与引用，按 [维护手册](../../../dotfiles/emacs/MAINTENANCE.md#验收) 运行测试。核对配置所在目录及缓存分离。

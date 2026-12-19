@@ -78,10 +78,16 @@ try {
     Set-Content sample.md $good
     New-Item -ItemType Directory -Path dotfiles/vscode | Out-Null
     Set-Content dotfiles/vscode/CHEATSHEET.html '<h1>Keys</h1>'
-    Assert-Scan 'offline reference' 0 Worktree
-    Set-Content dotfiles/vscode/CHEATSHEET.html $address
-    Assert-Scan 'private offline reference' 1 Worktree
+    Assert-Scan 'retired offline reference' 1 Worktree
     Remove-Item -LiteralPath dotfiles/vscode/CHEATSHEET.html
+    New-Item -ItemType Directory -Path dotfiles/local/src/im-select | Out-Null
+    Set-Content dotfiles/local/src/im-select/im-select.c $good
+    Assert-Scan 'retired input helper' 1 Worktree
+    Remove-Item -LiteralPath dotfiles/local/src/im-select/im-select.c
+    New-Item -ItemType Directory -Path dotfiles/emacs | Out-Null
+    Set-Content dotfiles/emacs/CHEATSHEET.html $address
+    Assert-Scan 'private offline reference' 1 Worktree
+    Remove-Item -LiteralPath dotfiles/emacs/CHEATSHEET.html
     Set-Content other.html $good
     Assert-Scan 'unreviewed HTML' 1 Worktree
     Remove-Item -LiteralPath other.html

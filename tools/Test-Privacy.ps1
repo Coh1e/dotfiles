@@ -20,6 +20,23 @@ $oldEmacsCommits = @(
     'e8ef36f04a1df9502b4de9218f3c0c043b98bfcf'
     '51ccf7e2ec38e01cc73405c10457ed41c85c373b'
 )
+# Retired paths are valid only in these snapshots. All blobs still undergo inspection.
+$retiredPathCommits = @(
+    'e46aaf2e9a7c869f1c232720927909a4b5961f10'
+    '308c02dade67cd877084be318a1ffb6f93997b48'
+    '3c216eae9621d8b4ff78fbab93c70eca034830a4'
+    'e62b3eb0b1cd1c3cc4a1d935123af46cd93ef251'
+    '75555a7d16874b91216d527eca8757d199b3cd9c'
+    '9c5ee2bb1ca14ecfc887a0c93c2a600ac7f140f3'
+    '51ccf7e2ec38e01cc73405c10457ed41c85c373b'
+    'e8ef36f04a1df9502b4de9218f3c0c043b98bfcf'
+    '9042c358bf44927f8b7be04989d406d15a73c85c'
+    'dc63a992adac80fdca046c608f24273fe0b571bc'
+    'f9ac0720ed69c8d4ba8cb2a70935af932d5afef6'
+    '66691ea332dbb4b1d205bd07705d63ac200f4941'
+    '923f0d9d849a7a1429ef96e337bc353f99135302'
+    '16216b68a928c6fbbc42dbef86b46352b7283394'
+)
 $script:location = 'input'
 $script:reason = 'incomplete check'
 
@@ -72,15 +89,18 @@ function Check-Text([string]$Value) {
     }
 }
 
-function Check-Name([string]$Name, [bool]$OldEmacsSnapshot = $false) {
+function Check-Name([string]$Name, [bool]$OldEmacsSnapshot = $false, [bool]$RetiredPaths = $false) {
     Check-Text $Name
     if ($Name -match '[\r\n\t\\]|(?:^|/)(?:\.env|\.local|\.ssh|\.aws|\.vscode|\.idea|logs?|backups?|reports?|diagnostics?|private|runtime|snapshots?|temp|secrets?|credentials?|exports?|screenshots?|dumps?)(?:[./_-]|$)|\.(?:local|log|reg|bak|dmp|pem|key|pfx|zip|csv|tsv|db|png|jpe?g|pdf)\.|(?:^|/)(?:id_rsa|id_ed25519|known_hosts|authorized_keys)\b') {
         Deny 'private filename'
     }
+    if ($RetiredPaths -and $Name -cin 'dotfiles/vscode/CHEATSHEET.html', 'dotfiles/local/src/im-select/im-select.c') {
+        return
+    }
     if ($OldEmacsSnapshot -and $Name -cmatch '^(?:dotfiles/emacs/lisp/ws-(?:appearance|core|edit|input|navigation|review)\.el|tests/emacs/ws-(?:config|input|review)-tests\.el)$') {
         return
     }
-    if ($Name -cnotmatch '^(?:\.gitignore|\.gitattributes|\.agents/skills/win-manage-pkg/shim\.c|tests/emacs/my-[a-z-]+-tests\.el|dotfiles/(?:(?:vscode|emacs)/CHEATSHEET\.html|emacs/(?:(?:early-)?init|lisp/my-[a-z-]+)\.el|clink/(?:clink_settings|start\.cmd|scripts/[^/]+\.lua)|fastfetch/config\.jsonc|local/(?:bin/[^/]+\.cmd|src/(?:im-select/im-select|emacs-ime/emacs-ime|emacs-frame/emacs-frame|emacs-launch/emacs-launch)\.c))|\.githooks/(?:pre-commit|pre-merge-commit|commit-msg|pre-push)|LICENSE|.+\.(?:md|ps1|psm1|psd1|yml|yaml|json|sh|txt))$') {
+    if ($Name -cnotmatch '^(?:\.gitignore|\.gitattributes|\.agents/skills/win-manage-pkg/shim\.c|tests/emacs/my-[a-z-]+-tests\.el|dotfiles/(?:emacs/CHEATSHEET\.html|emacs/(?:(?:early-)?init|lisp/my-[a-z-]+)\.el|clink/(?:clink_settings|start\.cmd|scripts/[^/]+\.lua)|fastfetch/config\.jsonc|local/(?:bin/[^/]+\.cmd|src/(?:emacs-ime/emacs-ime|emacs-frame/emacs-frame|emacs-launch/emacs-launch)\.c))|\.githooks/(?:pre-commit|pre-merge-commit|commit-msg|pre-push)|LICENSE|.+\.(?:md|ps1|psm1|psd1|yml|yaml|json|sh|txt))$') {
         Deny 'unreviewed file type'
     }
 }
@@ -92,7 +112,7 @@ function Check-Local([string]$File) {
     Check-Text ($utf8.GetString([IO.File]::ReadAllBytes($item.FullName)))
 }
 
-function Check-Entries([string]$Entries, [string]$Label, [bool]$OldEmacsSnapshot = $false) {
+function Check-Entries([string]$Entries, [string]$Label, [bool]$OldEmacsSnapshot = $false, [bool]$RetiredPaths = $false) {
     $i = 0
     foreach ($row in $Entries.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries)) {
         $i++
@@ -101,7 +121,7 @@ function Check-Entries([string]$Entries, [string]$Label, [bool]$OldEmacsSnapshot
             Deny 'link, submodule or unresolved entry'
         }
         $id, $name = $Matches[1], $Matches[2]
-        Check-Name $name $OldEmacsSnapshot
+        Check-Name $name $OldEmacsSnapshot $RetiredPaths
         if ($seen.Add($id)) {
             if ([long](Read-Git cat-file -s $id) -gt $limit) { Deny 'oversized blob' }
             Check-Text (Read-Git cat-file blob $id)
@@ -137,7 +157,7 @@ function Check-History([string]$Tip) {
         $label = $id.Substring(0, 10)
         $script:location = "$label metadata"
         Check-Metadata (Read-Git cat-file commit $id)
-        Check-Entries (Read-Git ls-tree -rz $id) $label ($oldEmacsCommits -ccontains $id)
+        Check-Entries (Read-Git ls-tree -rz $id) $label ($oldEmacsCommits -ccontains $id) ($retiredPathCommits -ccontains $id)
     }
 }
 

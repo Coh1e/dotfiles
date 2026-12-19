@@ -22,7 +22,7 @@ Windows 的用户 PATH 只需收录一次 `~/.local/bin`。这个目录保持单
 | [Emacs](#emacs) | `emacs.exe` `emacsclient.exe` | 2 |
 | [Send2Trash](#send2trash-和-trash) | `trash` `send2trash` | 2 |
 | [预览](#previewcmd)和[终端启动](../../clink/start.cmd) | `7z` `bat` `fastfetch` | 3 |
-| [Zig](../../vscode/README.md) | `zig` | 1 |
+| Zig | `zig` | 1 |
 | [Rust GNU](#rust-和-go) | `rustc` `rustdoc` `cargo` `rustfmt` `cargo-fmt` `cargo-clippy` `rust-analyzer` | 7 |
 | [Go](#rust-和-go) | `go` `gofmt` | 2 |
 | LLVM | `clangd` | 1 |
@@ -86,7 +86,7 @@ WinLibs 从 92 个 shim 初步缩到 19 个，经过隔离构建验证后保留�
 
 1. 在测试进程中只保留系统目录和候选入口，确认上面 6 个命令均无法通过 PATH 找到。用 `make` 单独编译 C 源文件。
 2. 用 `Ninja` 和 `MinGW Makefiles` 分别生成项目，各在新目录将 `CMAKE_INTERPROCEDURAL_OPTIMIZATION` 设为 `OFF` 和 `ON`。四组都编译 C 静态库、DLL、导入库、Windows 资源和 C++ 程序，运行 CTest，再安装到临时目录并运行。用 GDB 读取生成的程序。
-3. 仅用 13 个 WinLibs 入口和系统目录，按 [Emacs 构建说明](../../emacs/MAINTENANCE.md)和 [im-select 构建说明](../src/im-select/README.md)编译两个启动器、两个 Emacs 模块和 `im-select.exe`。
+3. 仅用 13 个 WinLibs 入口和系统目录，按 [Emacs 构建说明](../../emacs/MAINTENANCE.md)编译两个启动器和两个 Emacs 模块。
 
 这次 C++ 样本静态链接了运行库。动态链接的程序仍需按项目提供 `libstdc++-6.dll` 等运行库。给编译器建 shim 无法解决生成程序的 DLL 搜索问题。
 
@@ -109,12 +109,6 @@ WinLibs 从 92 个 shim 初步缩到 19 个，经过隔离构建验证后保留�
 终端的 `emacs.com` 与资源管理器的 `emacs-open.exe` 共用[启动器源码](../src/emacs-launch/emacs-launch.c)。
 按 [Emacs 说明](../../emacs/MAINTENANCE.md) 在仓库外编译安装并登记当前用户的 App Paths。
 两个入口均位于本机 `~/.local/bin`，不纳入 Preview 同步。它们直接调用 `~/.local/opt/emacs/bin` 里的程序。另保留 `emacs.exe` 和 `emacsclient.exe` 两个 shim，供批量测试及需要原生参数的命令使用。
-
-## im-select.exe
-
-Windows 中文输入法的中英文模式开关。运行 `im-select` 查询，`im-select en` 或
-`im-select zh` 指定状态。程序作用于前台窗口，VSCodeVim 调用时附加 `--code`。
-只提交[源码与编译说明](../src/im-select/README.md)，exe 在本机 `%USERPROFILE%\.local\bin` 生成。
 
 ## preview.cmd
 

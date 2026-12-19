@@ -1,4 +1,4 @@
-// In-process version of ../im-select/im-select.c for 64-bit Windows Emacs.
+// Control the focused Windows Emacs frame's input mode in process.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
