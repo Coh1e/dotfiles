@@ -28,18 +28,30 @@ description: 在 Windows 上安装、更新、卸载便携软件和命令行工�
 
 ## 为需要转发或临时环境变量的工具编译入口
 
+生成 shim 时优先用本机 MinGW GCC。没有 GCC 时，优先按上面的来源和 SHA256 校验规则下载匹配架构的 [TinyCC](https://bellard.org/tcc/)，完整解压到缓存，保留头文件和库。可复用已核验的同版缓存，无需全局安装。将 `$tccPath` 设为已核验的 `tcc.exe` 绝对路径。两者使用相同的宏，只有 GCC 使用 `-Os -s`。
+
 每个原生 exe 用同一份 [shim.c](shim.c) 编译一次。目标相对 shim 所在目录解析，使用正斜杠。示例在 Skill 目录下用 PowerShell 7.3+ 的标准原生命令参数模式编译到新建的空目录。
 
 ```powershell
+$PSNativeCommandArgumentPassing = 'Standard'
+$gcc = Get-Command gcc.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($gcc) {
+    $cc = $gcc.Source
+    $ccFlags = @('-Os', '-s')
+} else {
+    if (-not $tccPath -or -not (Test-Path -LiteralPath $tccPath -PathType Leaf)) { throw 'TinyCC required' }
+    $cc = $tccPath
+    $ccFlags = @()
+}
 $stage = New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
-gcc -Os -s '-DADD_PKG_TARGET=L"../opt/git/cmd/git.exe"' ./shim.c -o "$stage/git.exe"
+& $cc @ccFlags '-DADD_PKG_TARGET=L"../opt/git/cmd/git.exe"' ./shim.c -o "$stage/git.exe"
 if ($LASTEXITCODE) { throw 'shim build failed' }
 ```
 
 需要固定启动参数时，用 `ADD_PKG_ARGS` 传入编译时常量。常量按 Windows 命令行规则自行引用，不包含首尾空格。shim 直接创建进程，按原样保留调用者的引号和空参数。例如 [Send2Trash](../../../dotfiles/local/bin/README.md#send2trash-和-trash) 的两个入口可复用同一个编译结果。
 
 ```powershell
-gcc -Os -s '-DADD_PKG_TARGET=L"../opt/send2trash/python.exe"' '-DADD_PKG_ARGS=L"-B -m send2trash"' ./shim.c -o "$stage/send2trash.exe"
+& $cc @ccFlags '-DADD_PKG_TARGET=L"../opt/send2trash/python.exe"' '-DADD_PKG_ARGS=L"-B -m send2trash"' ./shim.c -o "$stage/send2trash.exe"
 if ($LASTEXITCODE) { throw 'shim build failed' }
 Copy-Item -LiteralPath "$stage/send2trash.exe" -Destination "$stage/trash.exe" -ErrorAction Stop
 ```
@@ -47,16 +59,14 @@ Copy-Item -LiteralPath "$stage/send2trash.exe" -Destination "$stage/trash.exe" -
 单文件工具需要专用配置变量时也可用 shim。例如将 bat 原程序放在 `~/.local/opt/bat/bat.exe`，用下面的入口临时设置 `BAT_CONFIG_DIR`。优先保留调用者显式指定的目录，否则使用 `$XDG_CONFIG_HOME/bat`，未设置时回退到 `~/.config/bat`。更新时替换原程序，保留入口，用 `bat --config-dir` 复查。
 
 ```powershell
-gcc -Os -s '-DADD_PKG_TARGET=L"../opt/bat/bat.exe"' '-DADD_PKG_CONFIG_VAR=L"BAT_CONFIG_DIR"' '-DADD_PKG_CONFIG_DIR=L"bat"' ./shim.c -o "$stage/bat.exe"
+& $cc @ccFlags '-DADD_PKG_TARGET=L"../opt/bat/bat.exe"' '-DADD_PKG_CONFIG_VAR=L"BAT_CONFIG_DIR"' '-DADD_PKG_CONFIG_DIR=L"bat"' ./shim.c -o "$stage/bat.exe"
 if ($LASTEXITCODE) { throw 'bat shim build failed' }
 ```
-
-优先用已有 C 编译器。缺失时按上面的来源和校验规则获取匹配架构的 [TinyCC](https://bellard.org/tcc/)，完整解压到缓存，保留头文件和库，用其 tcc.exe 传入相同的宏、源文件和输出参数。先用临时样本验证。无需全局安装。
 
 Zig 的入口在子进程中设置缓存目录。编译时加 `-DADD_PKG_USE_CACHE`，让同一套参数改用 `$XDG_CACHE_HOME` 和 `~/.cache`，保留调用者已有的 `ZIG_GLOBAL_CACHE_DIR`。
 
 ```powershell
-gcc -Os -s '-DADD_PKG_TARGET=L"../opt/zig/zig.exe"' -DADD_PKG_USE_CACHE '-DADD_PKG_CONFIG_VAR=L"ZIG_GLOBAL_CACHE_DIR"' '-DADD_PKG_CONFIG_DIR=L"zig"' ./shim.c -o "$stage/zig.exe"
+& $cc @ccFlags '-DADD_PKG_TARGET=L"../opt/zig/zig.exe"' -DADD_PKG_USE_CACHE '-DADD_PKG_CONFIG_VAR=L"ZIG_GLOBAL_CACHE_DIR"' '-DADD_PKG_CONFIG_DIR=L"zig"' ./shim.c -o "$stage/zig.exe"
 if ($LASTEXITCODE) { throw 'zig shim build failed' }
 ```
 

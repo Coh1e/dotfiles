@@ -25,7 +25,9 @@ Windows 的 `~/.local/bin` 只放一层入口。CMD 中用 `gsort` 做 GNU 排�
 | [系统清理](.agents/skills/win-cleanup/SKILL.md) | `$win-cleanup` 只隐藏 ChatGPT 右键菜单，保留文件关联 |
 | [配置同步](.agents/skills/win-sync-config/SKILL.md) | `$win-sync-config Emacs` 只比较 Emacs 配置 |
 
-合并前已在 Windows 上验证 GCC 编译的 shim 和从 Scoop 迁移的命令行工具。TinyCC 编译和 ChatGPT 系统集成清理尚未实机验证。
+Windows x64 上已用 MinGW GCC 16.2.0 和 TinyCC 0.9.27 分别编译并运行 [shim.c](.agents/skills/win-manage-pkg/shim.c)，验证了参数转发、管道、退出码和环境变量覆盖。生成入口时优先用 GCC。没有 GCC 时，按[编译说明](.agents/skills/win-manage-pkg/SKILL.md#为需要转发或临时环境变量的工具编译入口)下载并校验 TinyCC，无需全局安装。
+
+从 Scoop 迁移的命令行工具已通过实机验证。ChatGPT 系统集成清理尚未实机验证。
 
 [dotfiles/](dotfiles/) 保存配置源和个人工具。本机使用独立副本。手改仓库后用 `$win-sync-config` 同步全部配置，或加组名限定范围。
 同步会整份覆盖有差异的文件，也会清理已登记且仓库已删除的文件。如需保留本机改动，先比较并指定要合入仓库的部分。

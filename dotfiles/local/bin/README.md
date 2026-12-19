@@ -48,12 +48,12 @@ ls cat cp mv touch head tail wc gsort uniq cut du
 
 现在保留系统的 `sort.exe`，用 `gsort.exe` 调 GNU 版。其余 11 个入口与目标同名。旧入口从子目录移到顶层时，相对目标少一级，必须重新编译。
 
-在[软件管理技能](../../../.agents/skills/win-manage-pkg/SKILL.md#为需要转发或临时环境变量的工具编译入口)目录编译到仓库外的空暂存目录。例如准备 `cp` 和 `gsort` 两个入口。
+在[软件管理技能](../../../.agents/skills/win-manage-pkg/SKILL.md#为需要转发或临时环境变量的工具编译入口)目录编译到仓库外的空暂存目录。先按该技能准备 `$stage`、`$cc` 和 `$ccFlags`，优先用 GCC，缺少时用已校验的 TinyCC。例如准备 `cp` 和 `gsort` 两个入口。
 
 ```powershell
-gcc -Os -s '-DADD_PKG_TARGET=L"../opt/git/usr/bin/cp.exe"' ./shim.c -o "$stage/cp.exe"
+& $cc @ccFlags '-DADD_PKG_TARGET=L"../opt/git/usr/bin/cp.exe"' ./shim.c -o "$stage/cp.exe"
 if ($LASTEXITCODE) { throw 'shim build failed' }
-gcc -Os -s '-DADD_PKG_TARGET=L"../opt/git/usr/bin/sort.exe"' ./shim.c -o "$stage/gsort.exe"
+& $cc @ccFlags '-DADD_PKG_TARGET=L"../opt/git/usr/bin/sort.exe"' ./shim.c -o "$stage/gsort.exe"
 if ($LASTEXITCODE) { throw 'shim build failed' }
 ```
 
